@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DeepX AI | Developed by Malik Nafay (Nafaynafay321)</title>
+  <title>DeepX AI — Public AI for Everyone | Malik Nafay (Nafaynafay321)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -30,7 +30,6 @@
     .chat-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .chat-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.22); border-radius: 999px; }
     .dark .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
-    .big-emoji { font-size: 2.2rem; line-height: 1.2; display: inline-block; }
     .pop-in { animation: popIn 0.18s ease-out; }
     @keyframes popIn {
       from { opacity: 0; transform: translateY(6px) scale(0.98); }
@@ -38,44 +37,47 @@
     }
     .blink-cursor::after { content: "▋"; animation: blink 0.8s infinite; margin-left: 2px; }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+    pre { background: #111827; color: #e5e7eb; padding: 10px 12px; border-radius: 10px; overflow-x: auto; font-size: 12px; margin: 6px 0; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   </style>
 </head>
 <body class="h-screen flex flex-col bg-[#e8f8e0] dark:bg-[#0d1a0a] text-[#111111] dark:text-[#f3fced] transition-colors duration-200 overflow-hidden">
 
   <!-- TOP HEADER -->
-  <header class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-white/80 dark:bg-[#132410]/90 backdrop-blur border-b border-[#c2e5b2] dark:border-[#284721] z-20">
+  <header class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-white/85 dark:bg-[#132410]/95 backdrop-blur border-b border-[#c2e5b2] dark:border-[#284721] z-20">
     <div class="flex items-center gap-2 min-w-0">
       <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center shrink-0 hover:opacity-85 transition" title="Toggle Chats Sidebar">☰</button>
       <div class="min-w-0">
         <div class="flex items-center gap-2">
           <h1 id="chatTitleHeader" class="font-bold text-sm sm:text-base truncate">DeepX AI</h1>
-          <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-200 text-green-900 dark:bg-green-900 dark:text-green-100">Verified DeepX</span>
+          <span id="modeBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-200 text-green-900 dark:bg-green-900 dark:text-green-100 shrink-0">Public Web AI</span>
         </div>
         <p class="text-[10px] sm:text-xs text-gray-700 dark:text-green-200/80 truncate">
-          Developed by <a href="#" onclick="openModal('authorModal'); return false;" class="text-blue-600 dark:text-blue-400 underline font-semibold">Malik Nafay (Nafaynafay321)</a>
+          AI for Everyone • Developed by <a href="#" onclick="openModal('authorModal'); return false;" class="text-blue-600 dark:text-blue-400 underline font-semibold">Malik Nafay (Nafaynafay321)</a>
         </p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-      <input id="searchInput" oninput="renderMessages()" type="text" placeholder="Search chat..." class="hidden md:block w-36 lg:w-48 px-3 py-1.5 text-xs rounded-full border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      <button onclick="shareChat()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition" title="Share Chat Link">Share</button>
-      <button onclick="openModal('apiModal')" class="w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center hover:opacity-85 transition" title="API Key / Settings">🔑</button>
+      <input id="searchInput" oninput="renderMessages()" type="text" placeholder="Search chat..." class="hidden md:block w-36 lg:w-44 px-3 py-1.5 text-xs rounded-full border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button onclick="shareChat()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition" title="Share Link">Share</button>
+      <button onclick="openModal('apiModal')" class="px-2.5 py-1.5 rounded-full bg-black text-white text-xs font-bold flex items-center gap-1 hover:opacity-85 transition" title="Connect Gemini + Google Search">🔑 <span class="hidden sm:inline">Gemini</span></button>
       <button onclick="toggleDarkMode()" id="themeBtn" class="w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center hover:opacity-85 transition" title="Light / Dark Mode">🌙</button>
       <button onclick="openModal('authorModal')" class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center hover:bg-blue-700 transition" title="Author Info">i</button>
     </div>
   </header>
 
   <!-- CATEGORY BAR -->
-  <div class="flex items-center gap-1.5 px-3 py-2 overflow-x-auto bg-white/55 dark:bg-[#10200e] border-b border-[#c2e5b2] dark:border-[#284721] chat-scroll shrink-0">
+  <div class="flex items-center gap-1.5 px-3 py-2 overflow-x-auto bg-white/60 dark:bg-[#10200e] border-b border-[#c2e5b2] dark:border-[#284721] chat-scroll shrink-0">
     <span class="text-[11px] font-bold mr-1 shrink-0">Category:</span>
     <button onclick="setCategory('All Topics')" data-cat="All Topics" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white shrink-0">All Topics</button>
+    <button onclick="setCategory('Google Research')" data-cat="Google Research" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Google Research</button>
     <button onclick="setCategory('Food & Recipes')" data-cat="Food & Recipes" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Food & Recipes</button>
     <button onclick="setCategory('Clothes & Fashion')" data-cat="Clothes & Fashion" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Clothes & Fashion</button>
     <button onclick="setCategory('Tech & Coding')" data-cat="Tech & Coding" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Tech & Coding</button>
-    <button onclick="setCategory('Study')" data-cat="Study" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Study</button>
+    <button onclick="setCategory('Study & Homework')" data-cat="Study & Homework" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Study & Homework</button>
     <button onclick="setCategory('Gaming')" data-cat="Gaming" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Gaming</button>
-    <button onclick="setCategory('Business')" data-cat="Business" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Business</button>
+    <button onclick="setCategory('Business & Branding')" data-cat="Business & Branding" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Business & Branding</button>
     <button onclick="setCategory('Fun & Jokes')" data-cat="Fun & Jokes" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Fun & Jokes</button>
   </div>
 
@@ -95,7 +97,8 @@
           <button onclick="clearCurrentChat()" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold hover:bg-red-700">Clear Chat</button>
         </div>
         <button onclick="toggleBoldMode()" id="boldModeBtn" class="w-full py-1.5 rounded-lg border border-[#b5dc9f] dark:border-[#2f5427] text-[11px] font-semibold hover:bg-green-100 dark:hover:bg-green-950">Text Style: Simple</button>
-        <p class="text-[10px] text-center text-gray-600 dark:text-green-200/70 pt-1">DeepX • Nafaynafay321</p>
+        <button onclick="toggleGoogleSearch()" id="searchToggleBtn" class="w-full py-1.5 rounded-lg bg-green-700 text-white text-[11px] font-semibold hover:opacity-90">Google Search: ON</button>
+        <p class="text-[10px] text-center text-gray-600 dark:text-green-200/70 pt-1">DeepX • Public AI • Nafaynafay321</p>
       </div>
     </aside>
 
@@ -119,7 +122,7 @@
       <!-- Image Preview Bar -->
       <div id="imagePreviewBar" class="hidden px-4 py-2 bg-white/80 dark:bg-[#162912] border-t border-[#c2e5b2] dark:border-[#284721] flex items-center gap-3">
         <img id="imagePreviewThumb" src="" class="h-12 w-12 object-cover rounded-lg border" />
-        <span class="text-xs font-semibold">Image attached</span>
+        <span class="text-xs font-semibold">Image attached (analyzed with Gemini if connected)</span>
         <button onclick="clearPendingImage()" class="ml-auto text-xs text-red-600 font-bold">Remove</button>
       </div>
 
@@ -154,7 +157,7 @@
       <!-- INPUT BAR -->
       <div class="p-2.5 sm:p-3 bg-white/85 dark:bg-[#132410] border-t border-[#c2e5b2] dark:border-[#284721]">
         <div class="max-w-4xl mx-auto rounded-2xl border-2 border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] p-2 shadow-sm">
-          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (food, clothes, coding, study, gaming...)" class="w-full resize-none bg-transparent text-sm focus:outline-none px-2 py-1" oninput="updateCounter()" onkeydown="handleKey(event)"></textarea>
+          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (live Google knowledge, food, clothes, coding, study...)" class="w-full resize-none bg-transparent text-sm focus:outline-none px-2 py-1" oninput="updateCounter()" onkeydown="handleKey(event)"></textarea>
           <div class="flex items-center justify-between gap-2 pt-1">
             <div class="flex items-center gap-1">
               <button onclick="toggleEmojiPopup()" class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 text-lg" title="Big Custom Emojis">😀</button>
@@ -172,7 +175,7 @@
           </div>
         </div>
         <p class="text-center text-[10px] text-gray-600 dark:text-green-200/70 mt-1.5">
-          DeepX AI • Developed by <strong>Malik Nafay (Nafaynafay321)</strong> • Smart Multi-Topic Engine + Optional Gemini API
+          DeepX AI — Public AI for Everyone • Developed by <strong>Malik Nafay (Nafaynafay321)</strong> • Live Web + Gemini Google Search Grounding
         </p>
       </div>
     </main>
@@ -191,10 +194,11 @@
           <p class="text-blue-600 dark:text-blue-400 font-semibold text-xs">@Nafaynafay321 • Verified DeepX Ex-Developer</p>
         </div>
         <p><strong>Malik Nafay</strong> is a young ex-developer of <strong>DeepX.com</strong> who created <strong>20+ websites</strong> over Google and worked as a verified DeepX developer for <strong>2 years</strong>.</p>
+        <p class="text-xs text-gray-700 dark:text-green-200">DeepX AI is built as an open, public AI chat platform for <strong>everyone</strong> across all topics.</p>
         <div class="flex flex-wrap gap-2 pt-1">
           <span class="px-2.5 py-1 rounded-full bg-black text-white text-[11px] font-semibold">20+ Websites</span>
           <span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-semibold">DeepX.com</span>
-          <span class="px-2.5 py-1 rounded-full bg-green-700 text-white text-[11px] font-semibold">2 Years Experience</span>
+          <span class="px-2.5 py-1 rounded-full bg-green-700 text-white text-[11px] font-semibold">AI for Everyone</span>
         </div>
       </div>
       <button onclick="closeModal('authorModal')" class="mt-5 w-full py-2 rounded-full bg-black text-white text-xs font-bold">Close</button>
@@ -218,20 +222,29 @@
     </div>
   </div>
 
-  <!-- OPTIONAL API KEY MODAL -->
+  <!-- GEMINI + GOOGLE SEARCH SETTINGS MODAL -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="closeOnBackdrop(event, 'apiModal')">
     <div class="bg-[#f4fde8] dark:bg-[#162912] border-2 border-[#b5dc9f] dark:border-[#2f5427] rounded-3xl max-w-md w-full p-6 shadow-2xl pop-in">
       <div class="flex items-center justify-between mb-3">
-        <h2 class="text-lg font-extrabold">Gemini API (Optional)</h2>
+        <h2 class="text-lg font-extrabold">Gemini + Google Search</h2>
         <button onclick="closeModal('apiModal')" class="w-7 h-7 rounded-full bg-black text-white text-xs">✕</button>
       </div>
       <p class="text-xs text-gray-700 dark:text-green-200 mb-3">
-        DeepX AI works <strong>offline/instantly on GitHub Pages</strong> with no key! If you want live Google Gemini AI replies, paste your own API key below (saved privately in your browser only).
+        By default, <strong>DeepX AI</strong> uses live public web knowledge (Wikipedia &amp; DuckDuckGo) so <strong>everyone</strong> can chat with zero setup. Connect a free <strong>Google AI Studio Gemini API Key</strong> (or your own proxy URL) to unlock <strong>Gemini with real-time Google Search Grounding &amp; source links</strong>.
       </p>
-      <input id="apiKeyInput" type="password" placeholder="AIza... (optional)" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm mb-3" />
+      <div class="space-y-2.5 mb-3">
+        <div>
+          <label class="text-[11px] font-bold">Gemini API Key (saved privately in browser)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza..." class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm mt-1" />
+        </div>
+        <div>
+          <label class="text-[11px] font-bold">Optional Public Proxy URL (for zero-key visitors)</label>
+          <input id="proxyUrlInput" type="url" placeholder="https://your-worker.workers.dev" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm mt-1" />
+        </div>
+      </div>
       <div class="flex gap-2">
-        <button onclick="saveApiKey()" class="flex-1 py-2 rounded-full bg-black text-white text-xs font-bold">Save Key</button>
-        <button onclick="clearApiKey()" class="flex-1 py-2 rounded-full bg-blue-600 text-white text-xs font-bold">Use Built-in Bot</button>
+        <button onclick="saveApiSettings()" class="flex-1 py-2 rounded-full bg-black text-white text-xs font-bold">Enable Gemini</button>
+        <button onclick="clearApiSettings()" class="flex-1 py-2 rounded-full bg-blue-600 text-white text-xs font-bold">Use Public Web AI</button>
       </div>
     </div>
   </div>
@@ -242,20 +255,32 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'deepx_nafay_threads_v2';
+    const STORAGE_KEY = 'deepx_nafay_threads_v3';
     let threads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     let activeThreadId = null;
     let activeCategory = 'All Topics';
     let pendingImage = null;
+    let pendingImageMime = 'image/png';
     let replyToMsg = null;
     let boldMode = false;
+    let useGoogleSearch = true;
     let isGenerating = false;
     let typingTimer = null;
 
-    if (threads.length === 0) {
-      createNewThread(true);
-    } else {
-      activeThreadId = threads[0].id;
+    if (threads.length === 0) createNewThread(true);
+    else activeThreadId = threads[0].id;
+
+    function updateModeBadge() {
+      const hasKey = !!localStorage.getItem('deepx_gemini_api_key');
+      const hasProxy = !!localStorage.getItem('deepx_proxy_url');
+      const badge = document.getElementById('modeBadge');
+      if (hasKey || hasProxy) {
+        badge.textContent = useGoogleSearch ? 'Gemini + Google' : 'Gemini Live';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white shrink-0';
+      } else {
+        badge.textContent = 'Public Web AI';
+        badge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-green-200 text-green-900 dark:bg-green-900 dark:text-green-100 shrink-0';
+      }
     }
 
     function saveThreads() {
@@ -268,27 +293,24 @@
 
     function createNewThread(silent = false) {
       const id = 't_' + Date.now();
-      const newThread = {
+      threads.unshift({
         id,
         title: 'New Chat',
         messages: [
           {
             id: 'm_welcome_' + Date.now(),
             role: 'bot',
-            text: `Yo! Welcome to **DeepX AI** 🚀\nDeveloped by **Malik Nafay (Nafaynafay321)**.\n\nAsk me anything about food, clothes, tech & coding, study, gaming, business, or jokes! You can also send images, create polls, and pop big custom emojis.`,
+            text: `Welcome to **DeepX AI** — an open AI assistant for **everyone**! 🚀\nDeveloped by **Malik Nafay (Nafaynafay321)**.\n\nAsk anything across all topics. Out of the box, I pull **live public web knowledge** (Wikipedia & DuckDuckGo). Tap **🔑 Gemini** at the top anytime to connect a Gemini API key or proxy for **direct Google Search Grounding** with live clickable sources.`,
+            sources: [],
             reactions: { '👍': 1, '🔥': 1 },
             pinned: false,
             starred: false
           }
         ]
-      };
-      threads.unshift(newThread);
+      });
       activeThreadId = id;
       saveThreads();
-      if (!silent) {
-        renderThreads();
-        renderMessages();
-      }
+      if (!silent) { renderThreads(); renderMessages(); }
     }
 
     function renderThreads() {
@@ -330,8 +352,10 @@
 
     function formatText(str) {
       let safe = escapeHtml(str);
+      safe = safe.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
       safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-      safe = safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-blue-600 dark:text-blue-400 underline">$1</a>');
+      safe = safe.replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-800 text-xs">$1</code>');
+      safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline">$1</a>');
       safe = safe.replace(/\n/g, '<br>');
       return safe;
     }
@@ -346,7 +370,7 @@
       const pinnedBar = document.getElementById('pinnedBar');
       if (pinned) {
         pinnedBar.classList.remove('hidden');
-        document.getElementById('pinnedText').textContent = '📌 Pinned: ' + pinned.text.slice(0, 80);
+        document.getElementById('pinnedText').textContent = '📌 Pinned: ' + (pinned.text || '').slice(0, 80);
       } else {
         pinnedBar.classList.add('hidden');
       }
@@ -365,7 +389,7 @@
 
           const bubble = document.createElement('div');
           const textWeight = boldMode ? 'font-bold' : 'font-normal';
-          bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${textWeight} ${
+          bubble.className = `max-w-[88%] sm:max-w-[78%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${textWeight} ${
             isUser
               ? 'bg-black text-white rounded-tr-sm'
               : 'bg-white dark:bg-[#162912] border border-[#c2e5b2] dark:border-[#284721] rounded-tl-sm'
@@ -374,11 +398,9 @@
           if (m.replyTo) {
             bubble.innerHTML += `<div class="text-[11px] opacity-75 border-l-2 border-blue-500 pl-2 mb-1.5 italic">${escapeHtml(m.replyTo.slice(0, 60))}</div>`;
           }
-
           if (m.image) {
             bubble.innerHTML += `<img src="${m.image}" onclick="openLightbox('${m.image}')" class="max-h-56 rounded-xl mb-2 cursor-pointer border" />`;
           }
-
           if (m.poll) {
             const totalVotes = m.poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
             let pollHtml = `<p class="font-bold mb-2">📊 ${escapeHtml(m.poll.question)}</p><div class="space-y-1.5">`;
@@ -395,18 +417,27 @@
             bubble.innerHTML += `<div id="msg-text-${m.id}">${formatText(m.text || '')}</div>`;
           }
 
+          // Render Google / Web Source Chips
+          if (m.sources && m.sources.length > 0) {
+            let srcHtml = `<div class="mt-2.5 pt-2 border-t border-[#c2e5b2] dark:border-[#284721] flex flex-wrap gap-1.5"><span class="text-[10px] font-bold opacity-75 w-full">Sources:</span>`;
+            m.sources.forEach(s => {
+              srcHtml += `<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 hover:underline">${escapeHtml(s.title)}</a>`;
+            });
+            srcHtml += `</div>`;
+            bubble.innerHTML += srcHtml;
+          }
+
           wrap.appendChild(bubble);
 
-          // Reactions & Action Bar
+          // Actions & Reactions
           const actions = document.createElement('div');
           actions.className = 'flex flex-wrap items-center gap-1.5 mt-1 px-1 text-[11px] opacity-85';
-          const rxEntries = Object.entries(m.reactions || {});
-          rxEntries.forEach(([em, count]) => {
+          Object.entries(m.reactions || {}).forEach(([em, count]) => {
             actions.innerHTML += `<button onclick="addReaction('${m.id}','${em}')" class="px-1.5 py-0.5 rounded-full bg-white/80 dark:bg-[#162912] border border-[#c2e5b2] dark:border-[#284721]">${em} ${count}</button>`;
           });
           actions.innerHTML += `
-            <button onclick="copyText('${m.id}')" title="Copy" class="hover:text-blue-600">📋</button>
-            <button onclick="replyMessage('${m.id}')" title="Reply" class="hover:text-blue-600">↩️</button>
+            <button onclick="copyText('${m.id}')" title="Copy">📋</button>
+            <button onclick="replyMessage('${m.id}')" title="Reply">↩️</button>
             <button onclick="togglePin('${m.id}')" title="Pin" class="${m.pinned ? 'text-yellow-600' : ''}">📌</button>
             <button onclick="toggleStar('${m.id}')" title="Star" class="${m.starred ? 'text-yellow-500' : ''}">⭐</button>
             ${!isUser ? `<button onclick="speakText('${m.id}')" title="Read Aloud">🔊</button><button onclick="regenerateReply()" title="Regenerate">🔄</button>` : `<button onclick="editMessage('${m.id}')" title="Edit & Resend">✏️</button>`}
@@ -417,7 +448,7 @@
           if (!isUser && m.id === t.messages[t.messages.length - 1]?.id && !isGenerating) {
             const chips = document.createElement('div');
             chips.className = 'flex flex-wrap gap-1.5 mt-2';
-            ['Explain more simply', 'Give an example', 'What else should I know?'].forEach(q => {
+            ['Explain more simply', 'Give an example', 'Search Google for latest'].forEach(q => {
               const btn = document.createElement('button');
               btn.className = 'px-2.5 py-1 rounded-full bg-[#d7f3c8] dark:bg-[#1f3d19] border border-[#b5dc9f] dark:border-[#2f5427] text-[11px] font-semibold hover:bg-blue-600 hover:text-white transition';
               btn.textContent = q;
@@ -426,47 +457,90 @@
             });
             wrap.appendChild(chips);
           }
-
           container.appendChild(wrap);
         });
 
       container.scrollTop = container.scrollHeight;
     }
 
-    // BUILT-IN SMART MULTI-TOPIC ENGINE (WORKS 100% ON GITHUB PAGES)
-    function generateLocalReply(prompt, category) {
-      const p = prompt.toLowerCase();
-      if (/^(hi|hello|hey|yoo|yo|salam|assalam)/.test(p)) {
-        return `Hey! 👋 I'm **DeepX AI**, built by **Malik Nafay (Nafaynafay321)**.\nHow can I help you today? Ask me about **${category}** or any topic you like!`;
+    // LIVE PUBLIC WEB KNOWLEDGE (WIKIPEDIA + DUCKDUCKGO — ZERO KEY NEEDED)
+    async function fetchPublicWebKnowledge(prompt) {
+      const cleanQuery = prompt.replace(/^(what is|who is|tell me about|explain|search|google)\s+/i, '').trim() || prompt;
+      const sources = [];
+      let answer = '';
+
+      // 1. DuckDuckGo Instant Answer API
+      try {
+        const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`);
+        const ddg = await ddgRes.json();
+        if (ddg.AbstractText) {
+          answer = ddg.AbstractText;
+          if (ddg.AbstractURL) sources.push({ title: ddg.AbstractSource || 'DuckDuckGo', url: ddg.AbstractURL });
+        }
+      } catch (_) {}
+
+      // 2. Wikipedia Live Search Summary API
+      if (!answer) {
+        try {
+          const wikiSearchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*&srlimit=1`);
+          const wikiSearch = await wikiSearchRes.json();
+          const topTitle = wikiSearch?.query?.search?.[0]?.title;
+          if (topTitle) {
+            const sumRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(topTitle)}`);
+            const sum = await sumRes.json();
+            if (sum.extract) {
+              answer = `**${sum.title}**\n\n${sum.extract}`;
+              if (sum.content_urls?.desktop?.page) {
+                sources.push({ title: `Wikipedia: ${sum.title}`, url: sum.content_urls.desktop.page });
+              }
+            }
+          }
+        } catch (_) {}
       }
-      if (p.includes('nafay') || p.includes('developer') || p.includes('author') || p.includes('who made you')) {
-        return `I was developed by **Malik Nafay (Nafaynafay321)** — a young ex-developer of **DeepX.com** who built **20+ websites** over Google and worked there for **2 years**! 🚀`;
+
+      if (!answer) {
+        answer = `I looked up **"${prompt}"** in the public web index. For deeper real-time **Google Search + Gemini AI** answers, tap **🔑 Gemini** at the top to connect a free Google AI Studio key!\n\nMeanwhile, you can also search Google directly: https://www.google.com/search?q=${encodeURIComponent(prompt)}`;
+        sources.push({ title: 'Search on Google', url: `https://www.google.com/search?q=${encodeURIComponent(prompt)}` });
       }
-      if (p.includes('food') || p.includes('recipe') || p.includes('biryani') || p.includes('pizza') || category === 'Food & Recipes') {
-        return `**Food Tip (${category}):**\n1. Use fresh ingredients and balance spices, salt, and acid (like lemon).\n2. For a quick meal, try a **Chicken Tikka Wrap**, **Garlic Butter Pasta**, or **Loaded Fries**.\nWant a full step-by-step recipe for a specific dish? Tell me the name! 🍕`;
+      return { text: answer, sources };
+    }
+
+    // LIVE GEMINI API WITH GOOGLE SEARCH GROUNDING
+    async function fetchGeminiWithGoogleSearch(promptText, imageBase64) {
+      const apiKey = localStorage.getItem('deepx_gemini_api_key');
+      const proxyUrl = localStorage.getItem('deepx_proxy_url');
+      const endpoint = proxyUrl
+        ? proxyUrl
+        : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const parts = [{ text: `You are DeepX AI, a public AI assistant for everyone developed by Malik Nafay (Nafaynafay321). Category: ${activeCategory}. Answer clearly and accurately using up-to-date facts. User: ${promptText}` }];
+      if (imageBase64) {
+        const raw = imageBase64.split(',')[1];
+        parts.push({ inline_data: { mime_type: pendingImageMime, data: raw } });
       }
-      if (p.includes('clothes') || p.includes('fashion') || p.includes('outfit') || category === 'Clothes & Fashion') {
-        return `**Style Advice (${category}):**\n- Clean minimalist look: **Black oversized tee + light wash jeans + white sneakers**.\n- Smart casual: **Crisp button-down shirt + chinos + watch**.\nKeep colors matched to 2–3 max tones for a sharp look! 👕`;
-      }
-      if (p.includes('code') || p.includes('html') || p.includes('js') || p.includes('css') || p.includes('bug') || category === 'Tech & Coding') {
-        return `**Tech & Coding Help:**\nAlways break your problem into 3 steps:\n1. **Structure** (HTML)\n2. **Style** (CSS/Tailwind)\n3. **Logic** (JavaScript)\nPaste your code or error message here and I'll help you debug it! 💻`;
-      }
-      if (p.includes('joke') || p.includes('funny') || category === 'Fun & Jokes') {
-        return `Why do programmers prefer dark mode? 😎\nBecause **light attracts bugs**! 😂`;
-      }
-      if (p.includes('game') || p.includes('godot') || category === 'Gaming') {
-        return `**Gaming Tip:** For smoother performance, lower shadow quality first, keep resolution native, and close background browser tabs. Building a game? Start with a simple player controller before adding big maps! 🎮`;
-      }
-      if (p.includes('business') || p.includes('brand') || p.includes('marketing') || category === 'Business') {
-        return `**Business & Branding Tip:**\n- Pick a **short, memorable name**\n- Use **2–3 consistent brand colors**\n- Post short, helpful videos showing your product or service in action.\nWant logo or poster ideas for your brand? 🚀`;
-      }
-      if (p.includes('explain more simply')) {
-        return `In short: keep it simple, test one step at a time, and focus on the main goal first! Let me know which specific part you want me to break down. ✨`;
-      }
-      if (p.includes('give an example')) {
-        return `Here's a quick example: If you're building a website on GitHub Pages, upload your **index.html**, enable **Settings → Pages**, and share the live link with anyone! 🌐`;
-      }
-      return `Got your message about **"${prompt}"** under **${category}**!\n\nHere's a quick breakdown:\n• **Key Idea:** Focus on the core result you want first.\n• **Next Step:** Tell me whether you want a step-by-step guide, creative ideas, or a quick summary.\n\n*(Tip: You can also tap the 🔑 button at the top anytime to plug in a live Gemini API key!)*`;
+
+      const body = {
+        contents: [{ parts }],
+        ...(useGoogleSearch ? { tools: [{ google_search: {} }] } : {})
+      };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+
+      const candidate = data?.candidates?.[0];
+      const text = candidate?.content?.parts?.map(p => p.text || '').join('') || 'No response returned.';
+      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
+      const sources = chunks
+        .filter(c => c.web?.uri)
+        .slice(0, 6)
+        .map(c => ({ title: c.web.title || 'Google Source', url: c.web.uri }));
+
+      return { text, sources };
     }
 
     async function sendMessage() {
@@ -476,18 +550,10 @@
       if (isGenerating) return;
 
       const t = getActiveThread();
-      if (t.title === 'New Chat' && text) {
-        t.title = text.slice(0, 26);
-      }
+      if (t.title === 'New Chat' && text) t.title = text.slice(0, 26);
 
-      t.messages.push({
-        id: 'm_' + Date.now(),
-        role: 'user',
-        text,
-        image: pendingImage,
-        replyTo: replyToMsg,
-        reactions: {}
-      });
+      const imgToSend = pendingImage;
+      t.messages.push({ id: 'm_' + Date.now(), role: 'user', text, image: imgToSend, replyTo: replyToMsg, reactions: {} });
 
       input.value = '';
       updateCounter();
@@ -497,59 +563,55 @@
       renderThreads();
       renderMessages();
 
-      await produceBotReply(text || 'Nice image!');
+      await produceBotReply(text || 'Describe this image', imgToSend);
     }
 
-    async function produceBotReply(promptText) {
+    async function produceBotReply(promptText, imgToSend = null) {
       isGenerating = true;
       document.getElementById('sendBtn').classList.add('hidden');
       document.getElementById('stopBtn').classList.remove('hidden');
 
       const t = getActiveThread();
       const botId = 'b_' + Date.now();
-      t.messages.push({ id: botId, role: 'bot', text: '', reactions: {} });
+      t.messages.push({ id: botId, role: 'bot', text: 'Searching...', sources: [], reactions: {} });
       renderMessages();
 
-      let finalReply = '';
+      let result = { text: '', sources: [] };
       const apiKey = localStorage.getItem('deepx_gemini_api_key');
+      const proxyUrl = localStorage.getItem('deepx_proxy_url');
 
-      if (apiKey) {
+      if (apiKey || proxyUrl) {
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: `You are DeepX AI, developed by Malik Nafay (Nafaynafay321). Category: ${activeCategory}. User says: ${promptText}` }] }]
-            })
-          });
-          const data = await res.json();
-          finalReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || generateLocalReply(promptText, activeCategory);
+          result = await fetchGeminiWithGoogleSearch(promptText, imgToSend);
         } catch (err) {
-          finalReply = generateLocalReply(promptText, activeCategory);
+          const fallback = await fetchPublicWebKnowledge(promptText);
+          result = {
+            text: `*(Gemini API error: ${err.message} — showing live Public Web result instead)*\n\n${fallback.text}`,
+            sources: fallback.sources
+          };
         }
       } else {
-        finalReply = generateLocalReply(promptText, activeCategory);
+        result = await fetchPublicWebKnowledge(promptText);
       }
 
-      // Typing animation
-      let idx = 0;
       const msgObj = t.messages.find(m => m.id === botId);
+      msgObj.sources = result.sources || [];
+      let idx = 0;
       const el = document.getElementById('msg-text-' + botId);
       if (el) el.classList.add('blink-cursor');
 
       typingTimer = setInterval(() => {
-        idx += 4;
-        if (idx >= finalReply.length) {
-          msgObj.text = finalReply;
+        idx += 6;
+        if (idx >= result.text.length) {
+          msgObj.text = result.text;
           stopGeneration();
         } else {
-          msgObj.text = finalReply.slice(0, idx);
+          msgObj.text = result.text.slice(0, idx);
           const target = document.getElementById('msg-text-' + botId);
           if (target) target.innerHTML = formatText(msgObj.text);
-          const c = document.getElementById('chatContainer');
-          c.scrollTop = c.scrollHeight;
+          document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight;
         }
-      }, 18);
+      }, 16);
     }
 
     function stopGeneration() {
@@ -563,19 +625,16 @@
     }
 
     function regenerateReply() {
-      const t = getActiveThread();
-      const lastUser = [...t.messages].reverse().find(m => m.role === 'user');
+      const lastUser = [...getActiveThread().messages].reverse().find(m => m.role === 'user');
       if (lastUser) produceBotReply(lastUser.text || 'Hello');
     }
 
     function setCategory(cat) {
       activeCategory = cat;
       document.querySelectorAll('.cat-btn').forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white shrink-0';
-        } else {
-          btn.className = 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0';
-        }
+        btn.className = btn.dataset.cat === cat
+          ? 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white shrink-0'
+          : 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0';
       });
     }
 
@@ -590,36 +649,22 @@
       renderMessages();
     }
 
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    function toggleGoogleSearch() {
+      useGoogleSearch = !useGoogleSearch;
+      document.getElementById('searchToggleBtn').textContent = `Google Search: ${useGoogleSearch ? 'ON' : 'OFF'}`;
+      updateModeBadge();
     }
 
-    function toggleEmojiPopup() {
-      document.getElementById('emojiPopup').classList.toggle('hidden');
-    }
-
-    function insertEmoji(em) {
-      const input = document.getElementById('userInput');
-      input.value += em;
-      input.focus();
-      updateCounter();
-    }
-
-    function updateCounter() {
-      const len = document.getElementById('userInput').value.length;
-      document.getElementById('charCounter').textContent = `${len} chars`;
-    }
-
-    function handleKey(e) {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMessage();
-      }
-    }
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
+    function toggleEmojiPopup() { document.getElementById('emojiPopup').classList.toggle('hidden'); }
+    function insertEmoji(em) { const i = document.getElementById('userInput'); i.value += em; i.focus(); updateCounter(); }
+    function updateCounter() { document.getElementById('charCounter').textContent = `${document.getElementById('userInput').value.length} chars`; }
+    function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
 
     function handleImageUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
+      pendingImageMime = file.type || 'image/png';
       const reader = new FileReader();
       reader.onload = ev => {
         pendingImage = ev.target.result;
@@ -629,15 +674,8 @@
       reader.readAsDataURL(file);
     }
 
-    function clearPendingImage() {
-      pendingImage = null;
-      document.getElementById('imagePreviewBar').classList.add('hidden');
-    }
-
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      openModal('lightboxModal');
-    }
+    function clearPendingImage() { pendingImage = null; document.getElementById('imagePreviewBar').classList.add('hidden'); }
+    function openLightbox(src) { document.getElementById('lightboxImg').src = src; openModal('lightboxModal'); }
 
     function createPoll() {
       const q = document.getElementById('pollQuestion').value.trim();
@@ -648,18 +686,12 @@
       const options = [{ text: o1, votes: 0 }, { text: o2, votes: 0 }];
       if (o3) options.push({ text: o3, votes: 0 });
       getActiveThread().messages.push({ id: 'p_' + Date.now(), role: 'user', poll: { question: q, options }, reactions: {} });
-      saveThreads();
-      closeModal('pollModal');
-      renderMessages();
+      saveThreads(); closeModal('pollModal'); renderMessages();
     }
 
     function votePoll(msgId, idx) {
       const m = getActiveThread().messages.find(x => x.id === msgId);
-      if (m && m.poll) {
-        m.poll.options[idx].votes += 1;
-        saveThreads();
-        renderMessages();
-      }
+      if (m && m.poll) { m.poll.options[idx].votes += 1; saveThreads(); renderMessages(); }
     }
 
     function addReaction(id, em) {
@@ -667,8 +699,7 @@
       if (!m) return;
       m.reactions = m.reactions || {};
       m.reactions[em] = (m.reactions[em] || 0) + 1;
-      saveThreads();
-      renderMessages();
+      saveThreads(); renderMessages();
     }
 
     function copyText(id) {
@@ -684,10 +715,7 @@
       document.getElementById('replyBar').classList.remove('hidden');
     }
 
-    function cancelReply() {
-      replyToMsg = null;
-      document.getElementById('replyBar').classList.add('hidden');
-    }
+    function cancelReply() { replyToMsg = null; document.getElementById('replyBar').classList.add('hidden'); }
 
     function togglePin(id) {
       const t = getActiveThread();
@@ -696,34 +724,13 @@
       const was = m.pinned;
       t.messages.forEach(x => x.pinned = false);
       m.pinned = !was;
-      saveThreads();
-      renderMessages();
+      saveThreads(); renderMessages();
     }
 
-    function unpinAll() {
-      getActiveThread().messages.forEach(x => x.pinned = false);
-      saveThreads();
-      renderMessages();
-    }
-
-    function toggleStar(id) {
-      const m = getActiveThread().messages.find(x => x.id === id);
-      if (m) { m.starred = !m.starred; saveThreads(); renderMessages(); }
-    }
-
-    function editMessage(id) {
-      const m = getActiveThread().messages.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('userInput').value = m.text || '';
-      deleteMessage(id);
-    }
-
-    function deleteMessage(id) {
-      const t = getActiveThread();
-      t.messages = t.messages.filter(x => x.id !== id);
-      saveThreads();
-      renderMessages();
-    }
+    function unpinAll() { getActiveThread().messages.forEach(x => x.pinned = false); saveThreads(); renderMessages(); }
+    function toggleStar(id) { const m = getActiveThread().messages.find(x => x.id === id); if (m) { m.starred = !m.starred; saveThreads(); renderMessages(); } }
+    function editMessage(id) { const m = getActiveThread().messages.find(x => x.id === id); if (!m) return; document.getElementById('userInput').value = m.text || ''; deleteMessage(id); }
+    function deleteMessage(id) { const t = getActiveThread(); t.messages = t.messages.filter(x => x.id !== id); saveThreads(); renderMessages(); }
 
     function speakText(id) {
       const m = getActiveThread().messages.find(x => x.id === id);
@@ -736,10 +743,7 @@
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) return alert('Voice input not supported in this browser.');
       const rec = new SpeechRec();
-      rec.onresult = e => {
-        document.getElementById('userInput').value += e.results[0][0].transcript;
-        updateCounter();
-      };
+      rec.onresult = e => { document.getElementById('userInput').value += e.results[0][0].transcript; updateCounter(); };
       rec.start();
     }
 
@@ -750,45 +754,38 @@
     }
 
     function exportChat() {
-      const t = getActiveThread();
-      const lines = t.messages.map(m => `${m.role === 'user' ? 'You' : 'DeepX AI'}: ${m.text || '[Poll/Image]'}`);
-      const blob = new Blob([lines.join('\n\n')], { type: 'text/plain' });
+      const lines = getActiveThread().messages.map(m => `${m.role === 'user' ? 'You' : 'DeepX AI'}: ${m.text || '[Poll/Image]'}`);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([lines.join('\n\n')], { type: 'text/plain' }));
       a.download = 'DeepX-AI-Chat.txt';
       a.click();
     }
 
-    function saveApiKey() {
+    function saveApiSettings() {
       const key = document.getElementById('apiKeyInput').value.trim();
+      const proxy = document.getElementById('proxyUrlInput').value.trim();
       if (key) localStorage.setItem('deepx_gemini_api_key', key);
+      if (proxy) localStorage.setItem('deepx_proxy_url', proxy);
+      updateModeBadge();
       closeModal('apiModal');
-      alert('Gemini API key saved privately in your browser!');
+      alert('Gemini + Google Search enabled!');
     }
 
-    function clearApiKey() {
+    function clearApiSettings() {
       localStorage.removeItem('deepx_gemini_api_key');
+      localStorage.removeItem('deepx_proxy_url');
       document.getElementById('apiKeyInput').value = '';
+      document.getElementById('proxyUrlInput').value = '';
+      updateModeBadge();
       closeModal('apiModal');
-      alert('Switched back to built-in DeepX AI bot.');
+      alert('Switched to Public Web AI (zero key needed).');
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+    function closeOnBackdrop(e, id) { if (e.target.id === id) closeModal(id); }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-
-    function closeOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-
+    updateModeBadge();
     renderThreads();
     renderMessages();
   </script>

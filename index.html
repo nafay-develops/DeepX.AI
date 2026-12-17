@@ -157,7 +157,7 @@
       <!-- INPUT BAR -->
       <div class="p-2.5 sm:p-3 bg-white/85 dark:bg-[#132410] border-t border-[#c2e5b2] dark:border-[#284721]">
         <div class="max-w-4xl mx-auto rounded-2xl border-2 border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] p-2 shadow-sm">
-          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (live Google knowledge, food, clothes, coding, study...)" class="w-full resize-none bg-transparent text-sm focus:outline-none px-2 py-1" oninput="updateCounter()" onkeydown="handleKey(event)"></textarea>
+          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (DeepX info, food, clothes, coding, study, world facts...)" class="w-full resize-none bg-transparent text-sm focus:outline-none px-2 py-1" oninput="updateCounter()" onkeydown="handleKey(event)"></textarea>
           <div class="flex items-center justify-between gap-2 pt-1">
             <div class="flex items-center gap-1">
               <button onclick="toggleEmojiPopup()" class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 text-lg" title="Big Custom Emojis">😀</button>
@@ -230,7 +230,7 @@
         <button onclick="closeModal('apiModal')" class="w-7 h-7 rounded-full bg-black text-white text-xs">✕</button>
       </div>
       <p class="text-xs text-gray-700 dark:text-green-200 mb-3">
-        By default, <strong>DeepX AI</strong> uses live public web knowledge (Wikipedia &amp; DuckDuckGo) so <strong>everyone</strong> can chat with zero setup. Connect a free <strong>Google AI Studio Gemini API Key</strong> (or your own proxy URL) to unlock <strong>Gemini with real-time Google Search Grounding &amp; source links</strong>.
+        By default, <strong>DeepX AI</strong> uses built-in knowledge + live public web lookup (Wikipedia &amp; DuckDuckGo) so <strong>everyone</strong> gets instant answers with zero setup. Connect a free <strong>Google AI Studio Gemini API Key</strong> (or your own proxy URL) to unlock <strong>Gemini with real-time Google Search Grounding &amp; source links</strong>.
       </p>
       <div class="space-y-2.5 mb-3">
         <div>
@@ -255,8 +255,9 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'deepx_nafay_threads_v3';
-    let threads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const STORAGE_KEY = 'deepx_nafay_threads_v4';
+    let threads = [];
+    try { threads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { threads = []; }
     let activeThreadId = null;
     let activeCategory = 'All Topics';
     let pendingImage = null;
@@ -267,7 +268,7 @@
     let isGenerating = false;
     let typingTimer = null;
 
-    if (threads.length === 0) createNewThread(true);
+    if (!Array.isArray(threads) || threads.length === 0) createNewThread(true);
     else activeThreadId = threads[0].id;
 
     function updateModeBadge() {
@@ -284,7 +285,7 @@
     }
 
     function saveThreads() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(threads)); } catch (_) {}
     }
 
     function getActiveThread() {
@@ -300,7 +301,7 @@
           {
             id: 'm_welcome_' + Date.now(),
             role: 'bot',
-            text: `Welcome to **DeepX AI** — an open AI assistant for **everyone**! 🚀\nDeveloped by **Malik Nafay (Nafaynafay321)**.\n\nAsk anything across all topics. Out of the box, I pull **live public web knowledge** (Wikipedia & DuckDuckGo). Tap **🔑 Gemini** at the top anytime to connect a Gemini API key or proxy for **direct Google Search Grounding** with live clickable sources.`,
+            text: `Welcome to **DeepX AI** — an open AI assistant for **everyone**! 🚀\nDeveloped by **Malik Nafay (Nafaynafay321)**.\n\nAsk me anything about **DeepX**, food, clothes, tech & coding, study, gaming, business, jokes, or real-world facts! Tap **🔑 Gemini** at the top anytime to connect a Gemini API key or proxy for **live Google Search Grounding**.`,
             sources: [],
             reactions: { '👍': 1, '🔥': 1 },
             pinned: false,
@@ -417,7 +418,6 @@
             bubble.innerHTML += `<div id="msg-text-${m.id}">${formatText(m.text || '')}</div>`;
           }
 
-          // Render Google / Web Source Chips
           if (m.sources && m.sources.length > 0) {
             let srcHtml = `<div class="mt-2.5 pt-2 border-t border-[#c2e5b2] dark:border-[#284721] flex flex-wrap gap-1.5"><span class="text-[10px] font-bold opacity-75 w-full">Sources:</span>`;
             m.sources.forEach(s => {
@@ -429,7 +429,6 @@
 
           wrap.appendChild(bubble);
 
-          // Actions & Reactions
           const actions = document.createElement('div');
           actions.className = 'flex flex-wrap items-center gap-1.5 mt-1 px-1 text-[11px] opacity-85';
           Object.entries(m.reactions || {}).forEach(([em, count]) => {
@@ -448,7 +447,7 @@
           if (!isUser && m.id === t.messages[t.messages.length - 1]?.id && !isGenerating) {
             const chips = document.createElement('div');
             chips.className = 'flex flex-wrap gap-1.5 mt-2';
-            ['Explain more simply', 'Give an example', 'Search Google for latest'].forEach(q => {
+            ['Who is DeepX owner?', 'Explain more simply', 'Tell me a joke'].forEach(q => {
               const btn = document.createElement('button');
               btn.className = 'px-2.5 py-1 rounded-full bg-[#d7f3c8] dark:bg-[#1f3d19] border border-[#b5dc9f] dark:border-[#2f5427] text-[11px] font-semibold hover:bg-blue-600 hover:text-white transition';
               btn.textContent = q;
@@ -463,13 +462,45 @@
       container.scrollTop = container.scrollHeight;
     }
 
-    // LIVE PUBLIC WEB KNOWLEDGE (WIKIPEDIA + DUCKDUCKGO — ZERO KEY NEEDED)
+    // BUILT-IN SMART KNOWLEDGE + LIVE PUBLIC WEB LOOKUP (WIKIPEDIA & DUCKDUCKGO)
     async function fetchPublicWebKnowledge(prompt) {
-      const cleanQuery = prompt.replace(/^(what is|who is|tell me about|explain|search|google)\s+/i, '').trim() || prompt;
+      const p = prompt.toLowerCase().trim();
       const sources = [];
+
+      // 1. Direct DeepX & Malik Nafay knowledge
+      if (p.includes('deepx') || p.includes('owner') || p.includes('founder') || p.includes('nafay') || p.includes('developer') || p.includes('author') || p.includes('who made')) {
+        return {
+          text: `**DeepX AI** was developed by **Malik Nafay (Nafaynafay321)**! 🚀\n\n• **Developer:** Malik Nafay (\`@Nafaynafay321\`)\n• **Background:** Verified ex-developer of **DeepX.com** (2 years experience)\n• **Portfolio:** Built **20+ websites** over Google\n• **Mission:** Open, public AI chat platform for **everyone** across all topics.`,
+          sources: []
+        };
+      }
+
+      // 2. Greetings
+      if (/^(hi|hello|hey|yoo|yo|salam|assalam|good\s+(morning|afternoon|evening))/.test(p)) {
+        return {
+          text: `Hey! 👋 I'm **DeepX AI**, developed by **Malik Nafay (Nafaynafay321)**.\nAsk me anything about **${activeCategory}**, food, clothes, coding, study, gaming, business, jokes, or real-world facts!`,
+          sources: []
+        };
+      }
+
+      // 3. Built-in category answers
+      if (p.includes('joke') || p.includes('funny') || activeCategory === 'Fun & Jokes') {
+        return { text: `Why do programmers prefer dark mode? 😎\nBecause **light attracts bugs**! 😂`, sources: [] };
+      }
+      if (p.includes('food') || p.includes('recipe') || p.includes('biryani') || p.includes('pizza') || activeCategory === 'Food & Recipes') {
+        return { text: `**Food Tip (${activeCategory}):**\n1. Balance spices, salt, and acidity (like fresh lemon or vinegar).\n2. For a fast meal, try a **Chicken Tikka Wrap**, **Garlic Butter Pasta**, or **Loaded Fries**.\nTell me any dish name and I'll share the steps! 🍕`, sources: [] };
+      }
+      if (p.includes('clothes') || p.includes('fashion') || p.includes('outfit') || activeCategory === 'Clothes & Fashion') {
+        return { text: `**Style Guide (${activeCategory}):**\n• **Clean Everyday:** Black oversized tee + light-wash jeans + white sneakers.\n• **Smart Casual:** Crisp button-down shirt + chinos + watch.\nStick to 2–3 matching colors for a sharp look! 👕`, sources: [] };
+      }
+      if (p.includes('explain more simply')) {
+        return { text: `In short: break big ideas into small steps, test one thing at a time, and focus on the main goal first! Let me know what topic you want simplified. ✨`, sources: [] };
+      }
+
+      // 4. Live Wikipedia + DuckDuckGo for real-world facts
+      const cleanQuery = prompt.replace(/^(what is|who is|tell me about|explain|search|google)\s+/i, '').trim() || prompt;
       let answer = '';
 
-      // 1. DuckDuckGo Instant Answer API
       try {
         const ddgRes = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(cleanQuery)}&format=json&no_html=1&skip_disambig=1`);
         const ddg = await ddgRes.json();
@@ -479,7 +510,6 @@
         }
       } catch (_) {}
 
-      // 2. Wikipedia Live Search Summary API
       if (!answer) {
         try {
           const wikiSearchRes = await fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQuery)}&format=json&origin=*&srlimit=1`);
@@ -499,7 +529,7 @@
       }
 
       if (!answer) {
-        answer = `I looked up **"${prompt}"** in the public web index. For deeper real-time **Google Search + Gemini AI** answers, tap **🔑 Gemini** at the top to connect a free Google AI Studio key!\n\nMeanwhile, you can also search Google directly: https://www.google.com/search?q=${encodeURIComponent(prompt)}`;
+        answer = `Here's what I can tell you about **"${prompt}"**:\n\nAsk me in more detail (or tap **🔑 Gemini** at the top to connect a free Google AI Studio key for live **Gemini + Google Search** answers!).\n\nYou can also view Google results directly: https://www.google.com/search?q=${encodeURIComponent(prompt)}`;
         sources.push({ title: 'Search on Google', url: `https://www.google.com/search?q=${encodeURIComponent(prompt)}` });
       }
       return { text: answer, sources };
@@ -573,7 +603,7 @@
 
       const t = getActiveThread();
       const botId = 'b_' + Date.now();
-      t.messages.push({ id: botId, role: 'bot', text: 'Searching...', sources: [], reactions: {} });
+      t.messages.push({ id: botId, role: 'bot', text: 'Thinking...', sources: [], reactions: {} });
       renderMessages();
 
       let result = { text: '', sources: [] };
@@ -586,7 +616,7 @@
         } catch (err) {
           const fallback = await fetchPublicWebKnowledge(promptText);
           result = {
-            text: `*(Gemini API error: ${err.message} — showing live Public Web result instead)*\n\n${fallback.text}`,
+            text: `*(Gemini API error: ${err.message} — showing built-in/public result instead)*\n\n${fallback.text}`,
             sources: fallback.sources
           };
         }
@@ -595,6 +625,7 @@
       }
 
       const msgObj = t.messages.find(m => m.id === botId);
+      if (!msgObj) { stopGeneration(); return; }
       msgObj.sources = result.sources || [];
       let idx = 0;
       const el = document.getElementById('msg-text-' + botId);

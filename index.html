@@ -4,1475 +4,793 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DeepX AI | Developed by Malik Nafay (Nafaynafay321)</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Inter Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
           colors: {
             apple: {
-              50: '#f3fced',
-              100: '#e8f8e0',
-              200: '#d4f1c5',
-              300: '#b3e69b',
-              400: '#8ad468',
-              500: '#64b83f',
-              600: '#4a942c',
-              700: '#397324',
-              800: '#2e5b1f',
-              900: '#162910',
-              950: '#0d1a0a'
+              bg: '#e8f8e0',
+              card: '#f4fde8',
+              border: '#c2e5b2',
+              darkbg: '#0d1a0a',
+              darkcard: '#162912',
+              darkborder: '#284721',
             }
           }
         }
       }
     };
   </script>
-
   <style>
     * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #e8f8e0;
-      color: #111111;
-      overflow-x: hidden;
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .chat-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.22); border-radius: 999px; }
+    .dark .chat-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); }
+    .big-emoji { font-size: 2.2rem; line-height: 1.2; display: inline-block; }
+    .pop-in { animation: popIn 0.18s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .dark body {
-      background-color: #0d1a0a;
-      color: #f3fced;
-    }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(74, 148, 44, 0.35); border-radius: 999px; }
-    .dark ::-webkit-scrollbar-thumb { background: rgba(138, 212, 104, 0.3); }
-
-    /* Hyperlinks inside AI messages */
-    .ai-prose a {
-      color: #0066cc;
-      text-decoration: underline;
-      font-weight: 500;
-    }
-    .dark .ai-prose a { color: #60a5fa; }
-    .ai-prose strong { font-weight: 700; }
-    .ai-prose code {
-      background: rgba(0, 0, 0, 0.08);
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.9em;
-    }
-    .dark .ai-prose code { background: rgba(255, 255, 255, 0.12); }
-    .ai-prose pre {
-      background: #111827;
-      color: #e5e7eb;
-      padding: 12px;
-      border-radius: 10px;
-      overflow-x: auto;
-      margin: 8px 0;
-    }
-    .ai-prose ul { list-style: disc; padding-left: 1.25rem; margin: 6px 0; }
-    .ai-prose ol { list-style: decimal; padding-left: 1.25rem; margin: 6px 0; }
-
-    /* Search highlight */
-    mark.search-hl {
-      background: #fef08a;
-      color: #111111;
-      padding: 0 2px;
-      border-radius: 3px;
-    }
-
-    /* Blinking typing cursor */
-    .typing-cursor::after {
-      content: '▋';
-      display: inline-block;
-      margin-left: 2px;
-      animation: blink 0.8s infinite;
-      color: #4a942c;
-    }
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
-    }
+    .blink-cursor::after { content: "▋"; animation: blink 0.8s infinite; margin-left: 2px; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
   </style>
 </head>
-<body class="h-screen flex flex-col bg-[#e8f8e0] dark:bg-[#0d1a0a] text-[#111111] dark:text-[#f3fced] transition-colors duration-200">
+<body class="h-screen flex flex-col bg-[#e8f8e0] dark:bg-[#0d1a0a] text-[#111111] dark:text-[#f3fced] transition-colors duration-200 overflow-hidden">
 
-  <!-- MAIN APP CONTAINER -->
+  <!-- TOP HEADER -->
+  <header class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 bg-white/80 dark:bg-[#132410]/90 backdrop-blur border-b border-[#c2e5b2] dark:border-[#284721] z-20">
+    <div class="flex items-center gap-2 min-w-0">
+      <button onclick="toggleSidebar()" class="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center shrink-0 hover:opacity-85 transition" title="Toggle Chats Sidebar">☰</button>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <h1 id="chatTitleHeader" class="font-bold text-sm sm:text-base truncate">DeepX AI</h1>
+          <span class="hidden sm:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-green-200 text-green-900 dark:bg-green-900 dark:text-green-100">Verified DeepX</span>
+        </div>
+        <p class="text-[10px] sm:text-xs text-gray-700 dark:text-green-200/80 truncate">
+          Developed by <a href="#" onclick="openModal('authorModal'); return false;" class="text-blue-600 dark:text-blue-400 underline font-semibold">Malik Nafay (Nafaynafay321)</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <input id="searchInput" oninput="renderMessages()" type="text" placeholder="Search chat..." class="hidden md:block w-36 lg:w-48 px-3 py-1.5 text-xs rounded-full border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      <button onclick="shareChat()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition" title="Share Chat Link">Share</button>
+      <button onclick="openModal('apiModal')" class="w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center hover:opacity-85 transition" title="API Key / Settings">🔑</button>
+      <button onclick="toggleDarkMode()" id="themeBtn" class="w-8 h-8 rounded-full bg-black text-white text-xs flex items-center justify-center hover:opacity-85 transition" title="Light / Dark Mode">🌙</button>
+      <button onclick="openModal('authorModal')" class="w-8 h-8 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center hover:bg-blue-700 transition" title="Author Info">i</button>
+    </div>
+  </header>
+
+  <!-- CATEGORY BAR -->
+  <div class="flex items-center gap-1.5 px-3 py-2 overflow-x-auto bg-white/55 dark:bg-[#10200e] border-b border-[#c2e5b2] dark:border-[#284721] chat-scroll shrink-0">
+    <span class="text-[11px] font-bold mr-1 shrink-0">Category:</span>
+    <button onclick="setCategory('All Topics')" data-cat="All Topics" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white shrink-0">All Topics</button>
+    <button onclick="setCategory('Food & Recipes')" data-cat="Food & Recipes" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Food & Recipes</button>
+    <button onclick="setCategory('Clothes & Fashion')" data-cat="Clothes & Fashion" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Clothes & Fashion</button>
+    <button onclick="setCategory('Tech & Coding')" data-cat="Tech & Coding" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Tech & Coding</button>
+    <button onclick="setCategory('Study')" data-cat="Study" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Study</button>
+    <button onclick="setCategory('Gaming')" data-cat="Gaming" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Gaming</button>
+    <button onclick="setCategory('Business')" data-cat="Business" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Business</button>
+    <button onclick="setCategory('Fun & Jokes')" data-cat="Fun & Jokes" class="cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0">Fun & Jokes</button>
+  </div>
+
+  <!-- MAIN BODY -->
   <div class="flex flex-1 overflow-hidden relative">
 
-    <!-- MOBILE SIDEBAR BACKDROP -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
-
-    <!-- COLLAPSIBLE SIDEBAR -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-[#d4f1c5] dark:bg-[#13260f] border-r border-[#b3e69b] dark:border-[#2e5b1f] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl lg:shadow-none">
-      <!-- Sidebar Brand Header -->
-      <div class="p-4 border-b border-[#b3e69b] dark:border-[#2e5b1f] flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-black text-apple-300 flex items-center justify-center font-extrabold text-lg shadow">
-            DX
-          </div>
-          <div>
-            <h1 class="font-extrabold text-base leading-tight text-black dark:text-white">DeepX AI</h1>
-            <p class="text-[11px] font-medium text-apple-900/80 dark:text-apple-200/80">by Malik Nafay</p>
-          </div>
-        </div>
-        <button class="lg:hidden p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10" onclick="toggleSidebar(false)" aria-label="Close sidebar">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="fixed sm:static inset-y-0 left-0 z-30 w-64 bg-[#f2fdec] dark:bg-[#12220f] border-r border-[#c2e5b2] dark:border-[#284721] flex flex-col transform -translate-x-full sm:translate-x-0 transition-transform duration-200">
+      <div class="p-3 border-b border-[#c2e5b2] dark:border-[#284721] flex gap-2">
+        <button onclick="createNewThread()" class="flex-1 py-2 px-3 rounded-xl bg-black text-white text-xs font-bold hover:opacity-85 transition">+ New Chat</button>
+        <button onclick="toggleSidebar()" class="sm:hidden px-3 py-2 rounded-xl bg-gray-200 dark:bg-gray-800 text-xs font-bold">✕</button>
       </div>
-
-      <!-- New Chat & Quick Actions -->
-      <div class="p-3 space-y-2">
-        <button onclick="createNewThread()" class="w-full py-2.5 px-4 rounded-xl bg-black text-white font-semibold text-sm hover:bg-neutral-800 active:scale-[0.98] transition flex items-center justify-center gap-2 shadow">
-          <i class="fa-solid fa-plus"></i> New Chat
-        </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="toggleStarredFilter()" id="starredFilterBtn" class="py-2 px-3 rounded-xl bg-[#2563eb] text-white text-xs font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-1.5 shadow-sm">
-            <i class="fa-solid fa-star"></i> Starred
-          </button>
-          <button onclick="openAuthorModal()" class="py-2 px-3 rounded-xl bg-white dark:bg-apple-900 text-black dark:text-white border border-[#b3e69b] dark:border-[#2e5b1f] text-xs font-semibold hover:bg-apple-50 dark:hover:bg-apple-800 transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-user-check text-blue-600 dark:text-blue-400"></i> Author
-          </button>
+      <div id="threadList" class="flex-1 overflow-y-auto p-2 space-y-1 chat-scroll"></div>
+      <div class="p-3 border-t border-[#c2e5b2] dark:border-[#284721] space-y-1.5">
+        <div class="flex gap-1.5">
+          <button onclick="exportChat()" class="flex-1 py-1.5 rounded-lg bg-blue-600 text-white text-[11px] font-semibold hover:bg-blue-700">Export .txt</button>
+          <button onclick="clearCurrentChat()" class="flex-1 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-semibold hover:bg-red-700">Clear Chat</button>
         </div>
-      </div>
-
-      <!-- Thread List -->
-      <div class="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-apple-900/70 dark:text-apple-200/70">
-        Chat Threads
-      </div>
-      <div id="threadList" class="flex-1 overflow-y-auto px-3 space-y-1.5 pb-3">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- Sidebar Footer Branding -->
-      <div class="p-3 border-t border-[#b3e69b] dark:border-[#2e5b1f] bg-[#c7eab5]/60 dark:bg-[#0f1f0c] space-y-2">
-        <div class="flex gap-2">
-          <button onclick="exportChatTxt()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white dark:bg-apple-900 text-black dark:text-white border border-[#b3e69b] dark:border-[#2e5b1f] text-xs font-semibold hover:bg-apple-50 dark:hover:bg-apple-800 transition flex items-center justify-center gap-1">
-            <i class="fa-solid fa-download"></i> Export
-          </button>
-          <button onclick="openConfirmClear()" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white dark:bg-apple-900 text-red-600 dark:text-red-400 border border-[#b3e69b] dark:border-[#2e5b1f] text-xs font-semibold hover:bg-red-50 dark:hover:bg-red-950/40 transition flex items-center justify-center gap-1">
-            <i class="fa-solid fa-trash"></i> Clear
-          </button>
-        </div>
-        <div class="text-center text-[11px] leading-snug text-black/80 dark:text-apple-100/80">
-          <strong>DeepX AI</strong> | Developed by<br />
-          <button onclick="openAuthorModal()" class="text-[#0066cc] dark:text-blue-400 font-semibold hover:underline">
-            Malik Nafay (Nafaynafay321)
-          </button>
-        </div>
+        <button onclick="toggleBoldMode()" id="boldModeBtn" class="w-full py-1.5 rounded-lg border border-[#b5dc9f] dark:border-[#2f5427] text-[11px] font-semibold hover:bg-green-100 dark:hover:bg-green-950">Text Style: Simple</button>
+        <p class="text-[10px] text-center text-gray-600 dark:text-green-200/70 pt-1">DeepX • Nafaynafay321</p>
       </div>
     </aside>
 
-    <!-- MAIN CHAT AREA -->
-    <main class="flex-1 flex flex-col min-w-0 bg-[#e8f8e0] dark:bg-[#0d1a0a]">
-
-      <!-- TOP HEADER -->
-      <header class="bg-[#f3fced]/90 dark:bg-[#13260f]/95 backdrop-blur border-b border-[#b3e69b] dark:border-[#2e5b1f] px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 z-20">
-        <div class="flex items-center gap-2 min-w-0">
-          <button class="lg:hidden p-2 rounded-xl bg-black text-white hover:bg-neutral-800" onclick="toggleSidebar(true)" aria-label="Open menu">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 id="activeThreadTitle" class="font-bold text-sm sm:text-base truncate text-black dark:text-white">New DeepX Chat</h2>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#d4f1c5] dark:bg-apple-800 text-black dark:text-apple-100 border border-[#b3e69b] dark:border-apple-700">
-                <i class="fa-solid fa-circle-check text-[#2563eb] dark:text-blue-400"></i> Verified DeepX
-              </span>
-            </div>
-            <p class="text-[11px] text-black/65 dark:text-apple-200/75 truncate">
-              DeepX AI | Developed by Malik Nafay (Nafaynafay321)
-            </p>
-          </div>
-        </div>
-
-        <!-- Header Controls -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Search input toggle -->
-          <div class="relative hidden md:block">
-            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-black/50 dark:text-apple-200/50"></i>
-            <input id="searchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search chat..." class="w-36 lg:w-48 pl-7 pr-2.5 py-1.5 rounded-xl text-xs bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-apple-500" />
-          </div>
-          <button onclick="toggleMobileSearch()" class="md:hidden p-2 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white text-xs" title="Search Chat">
-            <i class="fa-solid fa-magnifying-glass"></i>
-          </button>
-
-          <button onclick="shareChatLink()" class="py-1.5 px-2.5 sm:px-3 rounded-xl bg-[#2563eb] text-white text-xs font-semibold hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm" title="Share Chat Link">
-            <i class="fa-solid fa-share-nodes"></i>
-            <span class="hidden sm:inline">Share</span>
-          </button>
-
-          <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2 rounded-xl bg-black text-white hover:bg-neutral-800 transition text-xs" title="Toggle Light / Dark Mode">
-            <i class="fa-solid fa-moon"></i>
-          </button>
-
-          <button onclick="openAuthorModal()" class="hidden sm:flex p-2 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-[#0066cc] dark:text-blue-400 hover:bg-apple-50 dark:hover:bg-apple-800 transition text-xs" title="Author Info">
-            <i class="fa-solid fa-circle-info"></i>
-          </button>
-        </div>
-      </header>
-
-      <!-- MOBILE SEARCH BAR -->
-      <div id="mobileSearchBar" class="hidden md:hidden px-3 py-2 bg-[#d4f1c5] dark:bg-[#13260f] border-b border-[#b3e69b] dark:border-[#2e5b1f]">
-        <input id="mobileSearchInput" type="text" oninput="handleSearch(this.value)" placeholder="Search inside chat history..." class="w-full px-3 py-1.5 rounded-xl text-xs bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white focus:outline-none focus:ring-2 focus:ring-apple-500" />
+    <!-- CHAT AREA -->
+    <main class="flex-1 flex flex-col overflow-hidden">
+      <!-- Pinned Banner -->
+      <div id="pinnedBar" class="hidden px-4 py-1.5 bg-yellow-100 dark:bg-yellow-900/40 border-b border-yellow-300 dark:border-yellow-700 text-xs flex items-center justify-between">
+        <span id="pinnedText" class="truncate font-semibold"></span>
+        <button onclick="unpinAll()" class="text-blue-700 dark:text-blue-300 underline ml-2 shrink-0">Unpin</button>
       </div>
 
-      <!-- PINNED MESSAGES BANNER -->
-      <div id="pinnedBanner" class="hidden bg-[#d4f1c5] dark:bg-apple-900/90 border-b border-[#b3e69b] dark:border-[#2e5b1f] px-4 py-2 flex items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="openPinnedModal()">
-          <i class="fa-solid fa-thumbtack text-black dark:text-apple-300"></i>
-          <span class="font-bold whitespace-nowrap">Pinned:</span>
-          <span id="pinnedPreviewText" class="truncate text-black/80 dark:text-apple-100/80"></span>
-        </div>
-        <button onclick="openPinnedModal()" class="text-[#0066cc] dark:text-blue-400 font-semibold whitespace-nowrap hover:underline">
-          View all (<span id="pinnedCount">0</span>)
-        </button>
+      <!-- Messages Container -->
+      <div id="chatContainer" class="flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 chat-scroll"></div>
+
+      <!-- Reply Preview Bar -->
+      <div id="replyBar" class="hidden px-4 py-1.5 bg-blue-50 dark:bg-blue-950/60 border-t border-blue-200 dark:border-blue-800 text-xs flex items-center justify-between">
+        <span id="replyText" class="truncate"></span>
+        <button onclick="cancelReply()" class="font-bold text-red-600 ml-2">✕</button>
       </div>
 
-      <!-- CATEGORY MODE CHIPS -->
-      <div class="px-3 sm:px-5 py-2 bg-[#e8f8e0] dark:bg-[#0d1a0a] border-b border-[#d4f1c5] dark:border-[#1e3a15] flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <span class="text-[11px] font-bold text-black/60 dark:text-apple-200/70 whitespace-nowrap">Category:</span>
-        <div id="categoryChips" class="flex items-center gap-1.5">
-          <!-- Populated dynamically -->
+      <!-- Image Preview Bar -->
+      <div id="imagePreviewBar" class="hidden px-4 py-2 bg-white/80 dark:bg-[#162912] border-t border-[#c2e5b2] dark:border-[#284721] flex items-center gap-3">
+        <img id="imagePreviewThumb" src="" class="h-12 w-12 object-cover rounded-lg border" />
+        <span class="text-xs font-semibold">Image attached</span>
+        <button onclick="clearPendingImage()" class="ml-auto text-xs text-red-600 font-bold">Remove</button>
+      </div>
+
+      <!-- EMOJI POPUP -->
+      <div id="emojiPopup" class="hidden mx-3 mb-2 p-3 rounded-2xl bg-white dark:bg-[#162912] border border-[#b5dc9f] dark:border-[#2f5427] shadow-xl pop-in">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold">Big Custom Emojis</span>
+          <button onclick="toggleEmojiPopup()" class="text-xs font-bold text-red-500">✕</button>
+        </div>
+        <div class="grid grid-cols-6 sm:grid-cols-9 gap-2 text-center">
+          <button onclick="insertEmoji('🔥')" class="text-3xl hover:scale-125 transition">🔥</button>
+          <button onclick="insertEmoji('🚀')" class="text-3xl hover:scale-125 transition">🚀</button>
+          <button onclick="insertEmoji('👑')" class="text-3xl hover:scale-125 transition">👑</button>
+          <button onclick="insertEmoji('😎')" class="text-3xl hover:scale-125 transition">😎</button>
+          <button onclick="insertEmoji('🤖')" class="text-3xl hover:scale-125 transition">🤖</button>
+          <button onclick="insertEmoji('💚')" class="text-3xl hover:scale-125 transition">💚</button>
+          <button onclick="insertEmoji('🍕')" class="text-3xl hover:scale-125 transition">🍕</button>
+          <button onclick="insertEmoji('🎮')" class="text-3xl hover:scale-125 transition">🎮</button>
+          <button onclick="insertEmoji('⚡')" class="text-3xl hover:scale-125 transition">⚡</button>
+          <button onclick="insertEmoji('💯')" class="text-3xl hover:scale-125 transition">💯</button>
+          <button onclick="insertEmoji('😂')" class="text-3xl hover:scale-125 transition">😂</button>
+          <button onclick="insertEmoji('🤩')" class="text-3xl hover:scale-125 transition">🤩</button>
+          <button onclick="insertEmoji('👍')" class="text-3xl hover:scale-125 transition">👍</button>
+          <button onclick="insertEmoji('🎉')" class="text-3xl hover:scale-125 transition">🎉</button>
+          <button onclick="insertEmoji('🧠')" class="text-3xl hover:scale-125 transition">🧠</button>
+          <button onclick="insertEmoji('💻')" class="text-3xl hover:scale-125 transition">💻</button>
+          <button onclick="insertEmoji('👕')" class="text-3xl hover:scale-125 transition">👕</button>
+          <button onclick="insertEmoji('✨')" class="text-3xl hover:scale-125 transition">✨</button>
         </div>
       </div>
 
-      <!-- CHAT MESSAGES STREAM -->
-      <div id="chatContainer" class="flex-1 overflow-y-auto px-3 sm:px-6 py-4 space-y-4 scroll-smooth">
-        <!-- Populated dynamically -->
-      </div>
-
-      <!-- INPUT AREA -->
-      <div class="px-3 sm:px-6 pb-3 pt-2 bg-[#e8f8e0] dark:bg-[#0d1a0a] border-t border-[#d4f1c5] dark:border-[#1e3a15] relative">
-
-        <!-- REPLY / QUOTE PREVIEW -->
-        <div id="replyPreviewBar" class="hidden mb-2 p-2.5 rounded-xl bg-[#d4f1c5] dark:bg-apple-900 border-l-4 border-black dark:border-apple-400 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <span class="font-bold text-black dark:text-white"><i class="fa-solid fa-reply mr-1"></i>Replying to <span id="replySender"></span>:</span>
-            <p id="replySnippet" class="truncate text-black/75 dark:text-apple-100/80"></p>
-          </div>
-          <button onclick="clearReply()" class="p-1 rounded-lg hover:bg-black/10 text-black dark:text-white">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-
-        <!-- IMAGE ATTACHMENT PREVIEW -->
-        <div id="imagePreviewBar" class="hidden mb-2 flex items-center gap-2 p-2 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] w-fit">
-          <img id="attachedImageThumb" src="" alt="Preview" class="h-12 w-12 object-cover rounded-lg border border-black/10" />
-          <div class="text-xs pr-2">
-            <p class="font-semibold text-black dark:text-white">Image attached</p>
-            <button onclick="clearAttachedImage()" class="text-red-600 dark:text-red-400 hover:underline font-medium">Remove</button>
-          </div>
-        </div>
-
-        <!-- BIG CUSTOM EMOJI POP-UP PICKER -->
-        <div id="emojiPopup" class="hidden absolute bottom-full left-3 sm:left-6 mb-2 w-80 max-w-[92vw] bg-white dark:bg-[#162910] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl shadow-2xl p-3 z-30">
-          <div class="flex items-center justify-between pb-2 mb-2 border-b border-black/10 dark:border-white/10">
-            <span class="font-bold text-xs text-black dark:text-white">Big Custom Emojis & Reactions</span>
-            <button onclick="toggleEmojiPopup(false)" class="text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white">
-              <i class="fa-solid fa-xmark"></i>
-            </button>
-          </div>
-          <p class="text-[10px] font-bold uppercase text-black/50 dark:text-apple-200/60 mb-1.5">Tap to send BIG Emoji</p>
-          <div id="bigEmojiGrid" class="grid grid-cols-5 gap-1.5 mb-3"></div>
-          <p class="text-[10px] font-bold uppercase text-black/50 dark:text-apple-200/60 mb-1.5">Tap to insert in message</p>
-          <div id="stdEmojiGrid" class="grid grid-cols-8 gap-1"></div>
-        </div>
-
-        <!-- STOP GENERATING BAR -->
-        <div id="stopBar" class="hidden mb-2 flex justify-center">
-          <button onclick="stopGeneration()" class="py-1.5 px-4 rounded-full bg-black text-white text-xs font-bold shadow-lg hover:bg-neutral-800 flex items-center gap-2">
-            <i class="fa-solid fa-stop"></i> Stop Generating
-          </button>
-        </div>
-
-        <!-- COMPOSER BOX -->
-        <div class="max-w-4xl mx-auto bg-white dark:bg-[#13260f] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl shadow-sm p-2 flex flex-col gap-2">
-          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (food, clothes, coding, study, gaming...)" onkeydown="handleInputKeydown(event)" oninput="autoResizeTextarea(this)" class="w-full resize-none bg-transparent text-sm text-black dark:text-white placeholder-black/45 dark:placeholder-apple-200/50 focus:outline-none px-2 py-1 max-h-36"></textarea>
-
-          <div class="flex items-center justify-between gap-2 pt-1 border-t border-black/5 dark:border-white/5">
-            <!-- Left Tool Buttons -->
-            <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
-              <button onclick="toggleEmojiPopup()" class="p-2 rounded-xl hover:bg-[#e8f8e0] dark:hover:bg-apple-800 text-black dark:text-apple-100 transition text-sm" title="Big Custom Emoji Pop-up">
-                <i class="fa-regular fa-face-smile"></i>
-              </button>
-              <label class="p-2 rounded-xl hover:bg-[#e8f8e0] dark:hover:bg-apple-800 text-black dark:text-apple-100 transition text-sm cursor-pointer" title="Upload Image">
-                <i class="fa-regular fa-image"></i>
-                <input id="imageFileInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+      <!-- INPUT BAR -->
+      <div class="p-2.5 sm:p-3 bg-white/85 dark:bg-[#132410] border-t border-[#c2e5b2] dark:border-[#284721]">
+        <div class="max-w-4xl mx-auto rounded-2xl border-2 border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] p-2 shadow-sm">
+          <textarea id="userInput" rows="1" placeholder="Ask DeepX AI anything (food, clothes, coding, study, gaming...)" class="w-full resize-none bg-transparent text-sm focus:outline-none px-2 py-1" oninput="updateCounter()" onkeydown="handleKey(event)"></textarea>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex items-center gap-1">
+              <button onclick="toggleEmojiPopup()" class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 text-lg" title="Big Custom Emojis">😀</button>
+              <label class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 flex items-center justify-center cursor-pointer text-base" title="Attach Image">
+                🖼️<input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
               </label>
-              <button onclick="openPollModal()" class="p-2 rounded-xl hover:bg-[#e8f8e0] dark:hover:bg-apple-800 text-[#2563eb] dark:text-blue-400 transition text-sm" title="Create In-Chat Poll">
-                <i class="fa-solid fa-square-poll-vertical"></i>
-              </button>
-              <button onclick="toggleVoiceInput()" id="micBtn" class="p-2 rounded-xl hover:bg-[#e8f8e0] dark:hover:bg-apple-800 text-black dark:text-apple-100 transition text-sm" title="Voice-to-Text Input">
-                <i class="fa-solid fa-microphone"></i>
-              </button>
+              <button onclick="openModal('pollModal')" class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 text-base" title="Create Poll">📊</button>
+              <button onclick="startVoiceInput()" id="micBtn" class="w-8 h-8 rounded-full hover:bg-green-100 dark:hover:bg-green-900 text-base" title="Voice Input">🎤</button>
             </div>
-
-            <!-- Send Button -->
             <div class="flex items-center gap-2">
-              <span id="charCount" class="hidden sm:inline text-[11px] text-black/45 dark:text-apple-200/50">0 chars</span>
-              <button id="sendBtn" onclick="sendMessage()" class="py-2 px-4 rounded-xl bg-black text-white font-bold text-xs sm:text-sm hover:bg-neutral-800 active:scale-95 transition flex items-center gap-1.5 shadow">
-                <span>Send</span>
-                <i class="fa-solid fa-paper-plane text-xs"></i>
-              </button>
+              <span id="charCounter" class="text-[11px] text-gray-500">0 chars</span>
+              <button id="stopBtn" onclick="stopGeneration()" class="hidden px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-bold hover:bg-red-700">Stop ■</button>
+              <button id="sendBtn" onclick="sendMessage()" class="px-4 py-1.5 rounded-full bg-black text-white text-xs font-bold hover:opacity-85 transition">Send ➤</button>
             </div>
           </div>
         </div>
-
-        <p class="text-center text-[10px] text-black/60 dark:text-apple-200/60 mt-1.5">
-          DeepX AI | Developed by <strong>Malik Nafay (Nafaynafay321)</strong> • Responses grounded with Google knowledge
+        <p class="text-center text-[10px] text-gray-600 dark:text-green-200/70 mt-1.5">
+          DeepX AI • Developed by <strong>Malik Nafay (Nafaynafay321)</strong> • Smart Multi-Topic Engine + Optional Gemini API
         </p>
       </div>
     </main>
   </div>
 
-  <!-- AUTHOR / DEVELOPER INFO MODAL -->
-  <div id="authorModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'authorModal')">
-    <div class="bg-[#f3fced] dark:bg-[#13260f] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-black text-apple-300 flex items-center justify-center font-extrabold text-xl">
-            MN
-          </div>
-          <div>
-            <h3 class="font-extrabold text-lg text-black dark:text-white">Malik Nafay</h3>
-            <p class="text-xs font-semibold text-[#0066cc] dark:text-blue-400">@Nafaynafay321 • DeepX.com</p>
-          </div>
-        </div>
-        <button onclick="closeModal('authorModal')" class="p-2 rounded-lg hover:bg-black/10 dark:hover:bg-white/10">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+  <!-- AUTHOR INFO MODAL -->
+  <div id="authorModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="closeOnBackdrop(event, 'authorModal')">
+    <div class="bg-[#f4fde8] dark:bg-[#162912] border-2 border-[#b5dc9f] dark:border-[#2f5427] rounded-3xl max-w-md w-full p-6 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold">Developer Info</h2>
+        <button onclick="closeModal('authorModal')" class="w-7 h-7 rounded-full bg-black text-white text-xs">✕</button>
       </div>
-
-      <div class="p-4 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-sm leading-relaxed text-black dark:text-apple-50">
-        <p class="font-semibold mb-2">
-          <i class="fa-solid fa-circle-check text-[#2563eb] mr-1"></i> Verified Developer Bio
-        </p>
-        <p>
-          Malik Nafay is a young ex Developer of company <strong>DeepX.com</strong>, created <strong>20+ websites over Google</strong>, a verified DeepX ex developer who worked for <strong>2 years</strong>.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 text-center">
-        <div class="p-2.5 rounded-xl bg-[#d4f1c5] dark:bg-apple-800">
-          <p class="font-extrabold text-base text-black dark:text-white">20+</p>
-          <p class="text-[10px] font-semibold text-black/70 dark:text-apple-100/80">Websites</p>
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-2xl bg-white dark:bg-[#0f1f0c] border border-[#c2e5b2] dark:border-[#284721]">
+          <p class="font-bold text-base">Malik Nafay</p>
+          <p class="text-blue-600 dark:text-blue-400 font-semibold text-xs">@Nafaynafay321 • Verified DeepX Ex-Developer</p>
         </div>
-        <div class="p-2.5 rounded-xl bg-[#d4f1c5] dark:bg-apple-800">
-          <p class="font-extrabold text-base text-black dark:text-white">2 Yrs</p>
-          <p class="text-[10px] font-semibold text-black/70 dark:text-apple-100/80">At DeepX</p>
-        </div>
-        <div class="p-2.5 rounded-xl bg-[#d4f1c5] dark:bg-apple-800">
-          <p class="font-extrabold text-base text-black dark:text-white">DeepX</p>
-          <p class="text-[10px] font-semibold text-black/70 dark:text-apple-100/80">Verified</p>
+        <p><strong>Malik Nafay</strong> is a young ex-developer of <strong>DeepX.com</strong> who created <strong>20+ websites</strong> over Google and worked as a verified DeepX developer for <strong>2 years</strong>.</p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <span class="px-2.5 py-1 rounded-full bg-black text-white text-[11px] font-semibold">20+ Websites</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-semibold">DeepX.com</span>
+          <span class="px-2.5 py-1 rounded-full bg-green-700 text-white text-[11px] font-semibold">2 Years Experience</span>
         </div>
       </div>
-
-      <button onclick="closeModal('authorModal')" class="w-full py-2.5 rounded-xl bg-black text-white font-bold text-sm hover:bg-neutral-800 transition">
-        Close
-      </button>
+      <button onclick="closeModal('authorModal')" class="mt-5 w-full py-2 rounded-full bg-black text-white text-xs font-bold">Close</button>
     </div>
   </div>
 
-  <!-- POLL CREATOR MODAL -->
-  <div id="pollModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'pollModal')">
-    <div class="bg-[#f3fced] dark:bg-[#13260f] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-black dark:text-white"><i class="fa-solid fa-square-poll-vertical text-[#2563eb] mr-1.5"></i>Create In-Chat Poll</h3>
-        <button onclick="closeModal('pollModal')" class="p-1.5 rounded-lg hover:bg-black/10"><i class="fa-solid fa-xmark"></i></button>
+  <!-- POLL MODAL -->
+  <div id="pollModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="closeOnBackdrop(event, 'pollModal')">
+    <div class="bg-[#f4fde8] dark:bg-[#162912] border-2 border-[#b5dc9f] dark:border-[#2f5427] rounded-3xl max-w-md w-full p-6 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold">Create Interactive Poll</h2>
+        <button onclick="closeModal('pollModal')" class="w-7 h-7 rounded-full bg-black text-white text-xs">✕</button>
       </div>
-      <div>
-        <label class="text-xs font-bold text-black/80 dark:text-apple-100">Question</label>
-        <input id="pollQuestion" type="text" placeholder="e.g., What should we eat tonight?" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white" />
-      </div>
-      <div class="space-y-2">
-        <label class="text-xs font-bold text-black/80 dark:text-apple-100">Options</label>
-        <input id="pollOpt1" type="text" placeholder="Option 1 (e.g., Pizza)" class="w-full px-3 py-2 rounded-xl text-sm bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white" />
-        <input id="pollOpt2" type="text" placeholder="Option 2 (e.g., Biryani)" class="w-full px-3 py-2 rounded-xl text-sm bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white" />
-        <input id="pollOpt3" type="text" placeholder="Option 3 (optional)" class="w-full px-3 py-2 rounded-xl text-sm bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white" />
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="closeModal('pollModal')" class="flex-1 py-2 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white font-semibold text-sm">Cancel</button>
-        <button onclick="createPollMessage()" class="flex-1 py-2 rounded-xl bg-[#2563eb] text-white font-bold text-sm hover:bg-blue-700">Post Poll</button>
+      <div class="space-y-2.5">
+        <input id="pollQuestion" type="text" placeholder="Poll question (e.g. Best fast food?)" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm" />
+        <input id="pollOpt1" type="text" placeholder="Option 1" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm" />
+        <input id="pollOpt2" type="text" placeholder="Option 2" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm" />
+        <input id="pollOpt3" type="text" placeholder="Option 3 (optional)" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm" />
+        <button onclick="createPoll()" class="w-full py-2 rounded-full bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Post Poll in Chat</button>
       </div>
     </div>
   </div>
 
-  <!-- PINNED MESSAGES MODAL -->
-  <div id="pinnedModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'pinnedModal')">
-    <div class="bg-[#f3fced] dark:bg-[#13260f] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-3 max-h-[80vh] flex flex-col">
-      <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-base text-black dark:text-white"><i class="fa-solid fa-thumbtack mr-1.5"></i>Pinned Messages</h3>
-        <button onclick="closeModal('pinnedModal')" class="p-1.5 rounded-lg hover:bg-black/10"><i class="fa-solid fa-xmark"></i></button>
+  <!-- OPTIONAL API KEY MODAL -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4" onclick="closeOnBackdrop(event, 'apiModal')">
+    <div class="bg-[#f4fde8] dark:bg-[#162912] border-2 border-[#b5dc9f] dark:border-[#2f5427] rounded-3xl max-w-md w-full p-6 shadow-2xl pop-in">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold">Gemini API (Optional)</h2>
+        <button onclick="closeModal('apiModal')" class="w-7 h-7 rounded-full bg-black text-white text-xs">✕</button>
       </div>
-      <div id="pinnedModalList" class="overflow-y-auto space-y-2 flex-1"></div>
-    </div>
-  </div>
-
-  <!-- CONFIRM CLEAR MODAL -->
-  <div id="confirmClearModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'confirmClearModal')">
-    <div class="bg-[#f3fced] dark:bg-[#13260f] border-2 border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
-      <h3 class="font-extrabold text-base text-black dark:text-white">Clear Entire Chat?</h3>
-      <p class="text-sm text-black/75 dark:text-apple-100/80">This will remove all messages from the current thread. This action cannot be undone.</p>
+      <p class="text-xs text-gray-700 dark:text-green-200 mb-3">
+        DeepX AI works <strong>offline/instantly on GitHub Pages</strong> with no key! If you want live Google Gemini AI replies, paste your own API key below (saved privately in your browser only).
+      </p>
+      <input id="apiKeyInput" type="password" placeholder="AIza... (optional)" class="w-full px-3 py-2 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-white dark:bg-[#0f1f0c] text-sm mb-3" />
       <div class="flex gap-2">
-        <button onclick="closeModal('confirmClearModal')" class="flex-1 py-2 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-black dark:text-white font-semibold text-sm">Cancel</button>
-        <button onclick="clearCurrentChat()" class="flex-1 py-2 rounded-xl bg-black text-white font-bold text-sm hover:bg-neutral-800">Clear Chat</button>
+        <button onclick="saveApiKey()" class="flex-1 py-2 rounded-full bg-black text-white text-xs font-bold">Save Key</button>
+        <button onclick="clearApiKey()" class="flex-1 py-2 rounded-full bg-blue-600 text-white text-xs font-bold">Use Built-in Bot</button>
       </div>
     </div>
   </div>
 
-  <!-- IMAGE LIGHTBOX -->
-  <div id="lightboxModal" class="fixed inset-0 bg-black/90 z-50 hidden items-center justify-center p-4" onclick="closeModal('lightboxModal')">
-    <img id="lightboxImg" src="" alt="Zoomed image" class="max-w-full max-h-[90vh] rounded-xl shadow-2xl" />
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed top-5 right-5 z-[60] hidden bg-black text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-xl flex items-center gap-2">
-    <i class="fa-solid fa-circle-check text-apple-300"></i>
-    <span id="toastText">Done!</span>
+  <!-- LIGHTBOX -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4" onclick="closeModal('lightboxModal')">
+    <img id="lightboxImg" src="" class="max-h-[90vh] max-w-[90vw] rounded-2xl shadow-2xl" />
   </div>
 
   <script>
-    // =========================================================================
-    // DEEPX AI — STATE & CONFIGURATION
-    // Developed by Malik Nafay (Nafaynafay321)
-    // =========================================================================
-    const STORAGE_KEY = 'deepx_ai_threads_v1';
-    const THEME_KEY = 'deepx_ai_theme_v1';
+    const STORAGE_KEY = 'deepx_nafay_threads_v2';
+    let threads = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let activeThreadId = null;
+    let activeCategory = 'All Topics';
+    let pendingImage = null;
+    let replyToMsg = null;
+    let boldMode = false;
+    let isGenerating = false;
+    let typingTimer = null;
 
-    const CATEGORIES = [
-      { id: 'all', label: 'All Topics', icon: 'fa-globe' },
-      { id: 'food', label: 'Food & Recipes', icon: 'fa-utensils' },
-      { id: 'fashion', label: 'Clothes & Fashion', icon: 'fa-shirt' },
-      { id: 'tech', label: 'Tech & Coding', icon: 'fa-code' },
-      { id: 'study', label: 'Study', icon: 'fa-graduation-cap' },
-      { id: 'gaming', label: 'Gaming', icon: 'fa-gamepad' },
-      { id: 'business', label: 'Business', icon: 'fa-briefcase' }
-    ];
-
-    const BIG_EMOJIS = ['😂', '🔥', '❤️', '👍', '😎', '🤩', '🥳', '💯', '🚀', '✨', '🍏', '👑', '🤝', '💡', '🎉'];
-    const STD_EMOJIS = ['😊','😁','😍','🤔','🙌','👏','💪','🎯','⚡','🍕','🍔','👕','👟','💻','📱','📚','🎮','💰','✅','❌','⭐','📌','🔗','😅'];
-    const QUICK_REACTIONS = ['👍', '❤️', '😂', '🔥'];
-
-    let state = {
-      threads: [],
-      activeThreadId: null,
-      activeCategory: 'all',
-      searchQuery: '',
-      starredOnly: false,
-      replyTo: null, // { id, sender, text }
-      editingMsgId: null,
-      attachedImage: null, // { dataUrl, mimeType, base64 }
-      isGenerating: false,
-      stopRequested: false
-    };
-
-    let recognition = null;
-    let isListening = false;
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    function init() {
-      loadTheme();
-      loadThreads();
-      renderCategories();
-      renderEmojiGrids();
-      renderAll();
-    }
-
-    function loadTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark') {
-        document.documentElement.classList.add('dark');
-        updateThemeIcon(true);
-      } else {
-        document.documentElement.classList.remove('dark');
-        updateThemeIcon(false);
-      }
-    }
-
-    function toggleTheme() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-      updateThemeIcon(isDark);
-    }
-
-    function updateThemeIcon(isDark) {
-      const btn = document.getElementById('themeToggleBtn');
-      if (!btn) return;
-      btn.innerHTML = isDark ? '<i class="fa-solid fa-sun text-yellow-300"></i>' : '<i class="fa-solid fa-moon"></i>';
-    }
-
-    function loadThreads() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          state.threads = JSON.parse(raw);
-        }
-      } catch (e) {
-        state.threads = [];
-      }
-      if (!Array.isArray(state.threads) || state.threads.length === 0) {
-        createNewThread(false);
-      } else {
-        state.activeThreadId = state.threads[0].id;
-      }
+    if (threads.length === 0) {
+      createNewThread(true);
+    } else {
+      activeThreadId = threads[0].id;
     }
 
     function saveThreads() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.threads));
-      } catch (e) {
-        console.warn('Storage full or unavailable');
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(threads));
     }
 
     function getActiveThread() {
-      return state.threads.find(t => t.id === state.activeThreadId) || state.threads[0];
+      return threads.find(t => t.id === activeThreadId) || threads[0];
     }
 
-    // =========================================================================
-    // THREADS MANAGEMENT
-    // =========================================================================
-    function createNewThread(shouldRender = true) {
+    function createNewThread(silent = false) {
+      const id = 't_' + Date.now();
       const newThread = {
-        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        title: 'New DeepX Chat',
-        messages: [],
-        createdAt: Date.now()
+        id,
+        title: 'New Chat',
+        messages: [
+          {
+            id: 'm_welcome_' + Date.now(),
+            role: 'bot',
+            text: `Yo! Welcome to **DeepX AI** 🚀\nDeveloped by **Malik Nafay (Nafaynafay321)**.\n\nAsk me anything about food, clothes, tech & coding, study, gaming, business, or jokes! You can also send images, create polls, and pop big custom emojis.`,
+            reactions: { '👍': 1, '🔥': 1 },
+            pinned: false,
+            starred: false
+          }
+        ]
       };
-      state.threads.unshift(newThread);
-      state.activeThreadId = newThread.id;
-      state.starredOnly = false;
-      state.replyTo = null;
-      state.editingMsgId = null;
-      clearReply();
+      threads.unshift(newThread);
+      activeThreadId = id;
       saveThreads();
-      if (shouldRender) {
-        renderAll();
-        toggleSidebar(false);
+      if (!silent) {
+        renderThreads();
+        renderMessages();
       }
     }
 
-    function selectThread(id) {
-      if (state.isGenerating) stopGeneration();
-      state.activeThreadId = id;
-      state.replyTo = null;
-      state.editingMsgId = null;
-      clearReply();
-      renderAll();
-      toggleSidebar(false);
-    }
-
-    function deleteThread(event, id) {
-      event.stopPropagation();
-      state.threads = state.threads.filter(t => t.id !== id);
-      if (state.threads.length === 0) {
-        createNewThread(false);
-      } else if (state.activeThreadId === id) {
-        state.activeThreadId = state.threads[0].id;
-      }
-      saveThreads();
-      renderAll();
-      showToast('Thread deleted');
-    }
-
-    // =========================================================================
-    // RENDERING
-    // =========================================================================
-    function renderAll() {
-      renderThreadList();
-      renderPinnedBanner();
-      renderMessages();
-      const thread = getActiveThread();
-      document.getElementById('activeThreadTitle').textContent = thread ? thread.title : 'DeepX AI';
-      const starBtn = document.getElementById('starredFilterBtn');
-      if (state.starredOnly) {
-        starBtn.classList.add('ring-2', 'ring-yellow-400');
-        starBtn.innerHTML = '<i class="fa-solid fa-star text-yellow-300"></i> Showing ★';
-      } else {
-        starBtn.classList.remove('ring-2', 'ring-yellow-400');
-        starBtn.innerHTML = '<i class="fa-solid fa-star"></i> Starred';
-      }
-    }
-
-    function renderCategories() {
-      const wrap = document.getElementById('categoryChips');
-      wrap.innerHTML = CATEGORIES.map(cat => {
-        const active = state.activeCategory === cat.id;
-        return `
-          <button onclick="selectCategory('${cat.id}')" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 border ${
-            active
-              ? 'bg-black text-white border-black shadow-sm'
-              : 'bg-white dark:bg-apple-900 text-black dark:text-apple-100 border-[#b3e69b] dark:border-[#2e5b1f] hover:bg-[#d4f1c5] dark:hover:bg-apple-800'
-          }">
-            <i class="fa-solid ${cat.icon} text-[10px]"></i> ${cat.label}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function selectCategory(id) {
-      state.activeCategory = id;
-      renderCategories();
-      const cat = CATEGORIES.find(c => c.id === id);
-      showToast(`Mode: ${cat ? cat.label : 'All Topics'}`);
-    }
-
-    function renderEmojiGrids() {
-      document.getElementById('bigEmojiGrid').innerHTML = BIG_EMOJIS.map(e =>
-        `<button onclick="sendBigEmoji('${e}')" class="text-2xl p-1.5 rounded-xl hover:bg-[#e8f8e0] dark:hover:bg-apple-800 transition active:scale-90">${e}</button>`
-      ).join('');
-      document.getElementById('stdEmojiGrid').innerHTML = STD_EMOJIS.map(e =>
-        `<button onclick="insertEmoji('${e}')" class="text-lg p-1 rounded-lg hover:bg-[#e8f8e0] dark:hover:bg-apple-800 transition">${e}</button>`
-      ).join('');
-    }
-
-    function renderThreadList() {
+    function renderThreads() {
       const list = document.getElementById('threadList');
-      list.innerHTML = state.threads.map(t => {
-        const active = t.id === state.activeThreadId;
-        return `
-          <div onclick="selectThread('${t.id}')" class="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl cursor-pointer text-xs font-semibold transition ${
-            active
-              ? 'bg-black text-white shadow'
-              : 'bg-white/70 dark:bg-apple-900/60 text-black dark:text-apple-100 hover:bg-white dark:hover:bg-apple-800'
-          }">
-            <div class="flex items-center gap-2 min-w-0">
-              <i class="fa-regular fa-message text-[11px] opacity-75"></i>
-              <span class="truncate">${escapeHtml(t.title)}</span>
-            </div>
-            <button onclick="deleteThread(event, '${t.id}')" class="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-red-500/20 hover:text-red-500 transition" title="Delete thread">
-              <i class="fa-solid fa-trash text-[10px]"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
+      list.innerHTML = '';
+      threads.forEach(t => {
+        const isActive = t.id === activeThreadId;
+        const div = document.createElement('div');
+        div.className = `flex items-center justify-between gap-1 px-3 py-2 rounded-xl cursor-pointer text-xs font-semibold ${isActive ? 'bg-black text-white' : 'hover:bg-green-100 dark:hover:bg-green-900/50'}`;
+        div.onclick = () => { activeThreadId = t.id; renderThreads(); renderMessages(); };
+        div.innerHTML = `<span class="truncate">${escapeHtml(t.title)}</span><button onclick="deleteThread(event, '${t.id}')" class="opacity-70 hover:opacity-100 text-[11px]">✕</button>`;
+        list.appendChild(div);
+      });
+      document.getElementById('chatTitleHeader').textContent = getActiveThread().title;
     }
 
-    function renderPinnedBanner() {
-      const thread = getActiveThread();
-      const pinned = thread ? thread.messages.filter(m => m.pinned) : [];
-      const banner = document.getElementById('pinnedBanner');
-      if (pinned.length === 0) {
-        banner.classList.add('hidden');
-      } else {
-        banner.classList.remove('hidden');
-        document.getElementById('pinnedCount').textContent = pinned.length;
-        document.getElementById('pinnedPreviewText').textContent = (pinned[pinned.length - 1].text || 'Poll / Media').slice(0, 80);
-      }
+    function deleteThread(e, id) {
+      e.stopPropagation();
+      threads = threads.filter(t => t.id !== id);
+      if (threads.length === 0) createNewThread(true);
+      else if (activeThreadId === id) activeThreadId = threads[0].id;
+      saveThreads();
+      renderThreads();
+      renderMessages();
+    }
+
+    function clearCurrentChat() {
+      const t = getActiveThread();
+      t.messages = [];
+      t.title = 'New Chat';
+      saveThreads();
+      renderThreads();
+      renderMessages();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    function formatText(str) {
+      let safe = escapeHtml(str);
+      safe = safe.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      safe = safe.replace(/(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" class="text-blue-600 dark:text-blue-400 underline">$1</a>');
+      safe = safe.replace(/\n/g, '<br>');
+      return safe;
     }
 
     function renderMessages() {
       const container = document.getElementById('chatContainer');
-      const thread = getActiveThread();
-      if (!thread || thread.messages.length === 0) {
-        container.innerHTML = `
-          <div class="max-w-2xl mx-auto my-8 sm:my-14 text-center space-y-5 px-2">
-            <div class="w-16 h-16 mx-auto rounded-2xl bg-black text-apple-300 flex items-center justify-center font-extrabold text-3xl shadow-lg">
-              DX
-            </div>
-            <div>
-              <h2 class="text-2xl sm:text-3xl font-extrabold text-black dark:text-white">Welcome to DeepX AI</h2>
-              <p class="text-sm text-black/75 dark:text-apple-100/80 mt-1">
-                Ask anything across food, clothes, coding, study, gaming & business.
-              </p>
-              <button onclick="openAuthorModal()" class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0066cc] dark:text-blue-400 hover:underline">
-                <i class="fa-solid fa-circle-check"></i> Developed by Malik Nafay (Nafaynafay321)
-              </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-left">
-              ${[
-                { q: 'Give me a quick Chicken Biryani recipe', cat: 'food', icon: 'fa-utensils' },
-                { q: 'Suggest stylish summer outfits for men', cat: 'fashion', icon: 'fa-shirt' },
-                { q: 'Explain JavaScript async/await clearly', cat: 'tech', icon: 'fa-code' },
-                { q: 'Create a 5-day exam study timetable', cat: 'study', icon: 'fa-graduation-cap' }
-              ].map(s => `
-                <button onclick="quickAsk('${s.q.replace(/'/g, "\\'")}', '${s.cat}')" class="p-3 rounded-2xl bg-white dark:bg-[#13260f] border border-[#b3e69b] dark:border-[#2e5b1f] hover:border-black dark:hover:border-apple-400 transition shadow-sm flex items-start gap-2.5">
-                  <span class="w-8 h-8 rounded-xl bg-[#d4f1c5] dark:bg-apple-800 flex items-center justify-center text-black dark:text-apple-200 shrink-0">
-                    <i class="fa-solid ${s.icon} text-xs"></i>
-                  </span>
-                  <span class="text-xs sm:text-sm font-semibold text-black dark:text-white">${s.q}</span>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-        return;
+      const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const t = getActiveThread();
+      container.innerHTML = '';
+
+      const pinned = t.messages.find(m => m.pinned);
+      const pinnedBar = document.getElementById('pinnedBar');
+      if (pinned) {
+        pinnedBar.classList.remove('hidden');
+        document.getElementById('pinnedText').textContent = '📌 Pinned: ' + pinned.text.slice(0, 80);
+      } else {
+        pinnedBar.classList.add('hidden');
       }
 
-      let msgs = thread.messages;
-      if (state.starredOnly) {
-        msgs = msgs.filter(m => m.starred);
-      }
-      if (state.searchQuery.trim()) {
-        const q = state.searchQuery.trim().toLowerCase();
-        msgs = msgs.filter(m => (m.text || '').toLowerCase().includes(q) || (m.poll && m.poll.question.toLowerCase().includes(q)));
-      }
+      t.messages
+        .filter(m => !query || (m.text || '').toLowerCase().includes(query))
+        .forEach(m => {
+          const isUser = m.role === 'user';
+          const wrap = document.createElement('div');
+          wrap.className = `flex flex-col ${isUser ? 'items-end' : 'items-start'} pop-in`;
 
-      if (msgs.length === 0) {
-        container.innerHTML = `<div class="text-center py-12 text-sm text-black/60 dark:text-apple-200/70 font-semibold">No matching messages found.</div>`;
-        return;
-      }
+          const label = document.createElement('span');
+          label.className = 'text-[10px] font-bold mb-1 px-1 opacity-75';
+          label.textContent = isUser ? 'You' : 'DeepX AI';
+          wrap.appendChild(label);
 
-      container.innerHTML = msgs.map(msg => renderSingleMessage(msg)).join('');
+          const bubble = document.createElement('div');
+          const textWeight = boldMode ? 'font-bold' : 'font-normal';
+          bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${textWeight} ${
+            isUser
+              ? 'bg-black text-white rounded-tr-sm'
+              : 'bg-white dark:bg-[#162912] border border-[#c2e5b2] dark:border-[#284721] rounded-tl-sm'
+          }`;
+
+          if (m.replyTo) {
+            bubble.innerHTML += `<div class="text-[11px] opacity-75 border-l-2 border-blue-500 pl-2 mb-1.5 italic">${escapeHtml(m.replyTo.slice(0, 60))}</div>`;
+          }
+
+          if (m.image) {
+            bubble.innerHTML += `<img src="${m.image}" onclick="openLightbox('${m.image}')" class="max-h-56 rounded-xl mb-2 cursor-pointer border" />`;
+          }
+
+          if (m.poll) {
+            const totalVotes = m.poll.options.reduce((sum, o) => sum + o.votes, 0) || 1;
+            let pollHtml = `<p class="font-bold mb-2">📊 ${escapeHtml(m.poll.question)}</p><div class="space-y-1.5">`;
+            m.poll.options.forEach((opt, idx) => {
+              const pct = Math.round((opt.votes / totalVotes) * 100);
+              pollHtml += `<button onclick="votePoll('${m.id}', ${idx})" class="w-full text-left px-3 py-1.5 rounded-xl border border-[#b5dc9f] dark:border-[#2f5427] bg-[#f4fde8] dark:bg-[#0f1f0c] hover:border-blue-500 transition">
+                <div class="flex justify-between text-xs font-semibold"><span>${escapeHtml(opt.text)}</span><span>${opt.votes} (${pct}%)</span></div>
+                <div class="w-full bg-green-200 dark:bg-green-900 h-1.5 rounded-full mt-1"><div class="bg-blue-600 h-1.5 rounded-full" style="width:${pct}%"></div></div>
+              </button>`;
+            });
+            pollHtml += `</div>`;
+            bubble.innerHTML += pollHtml;
+          } else {
+            bubble.innerHTML += `<div id="msg-text-${m.id}">${formatText(m.text || '')}</div>`;
+          }
+
+          wrap.appendChild(bubble);
+
+          // Reactions & Action Bar
+          const actions = document.createElement('div');
+          actions.className = 'flex flex-wrap items-center gap-1.5 mt-1 px-1 text-[11px] opacity-85';
+          const rxEntries = Object.entries(m.reactions || {});
+          rxEntries.forEach(([em, count]) => {
+            actions.innerHTML += `<button onclick="addReaction('${m.id}','${em}')" class="px-1.5 py-0.5 rounded-full bg-white/80 dark:bg-[#162912] border border-[#c2e5b2] dark:border-[#284721]">${em} ${count}</button>`;
+          });
+          actions.innerHTML += `
+            <button onclick="copyText('${m.id}')" title="Copy" class="hover:text-blue-600">📋</button>
+            <button onclick="replyMessage('${m.id}')" title="Reply" class="hover:text-blue-600">↩️</button>
+            <button onclick="togglePin('${m.id}')" title="Pin" class="${m.pinned ? 'text-yellow-600' : ''}">📌</button>
+            <button onclick="toggleStar('${m.id}')" title="Star" class="${m.starred ? 'text-yellow-500' : ''}">⭐</button>
+            ${!isUser ? `<button onclick="speakText('${m.id}')" title="Read Aloud">🔊</button><button onclick="regenerateReply()" title="Regenerate">🔄</button>` : `<button onclick="editMessage('${m.id}')" title="Edit & Resend">✏️</button>`}
+            <button onclick="deleteMessage('${m.id}')" title="Delete" class="hover:text-red-600">🗑️</button>
+          `;
+          wrap.appendChild(actions);
+
+          if (!isUser && m.id === t.messages[t.messages.length - 1]?.id && !isGenerating) {
+            const chips = document.createElement('div');
+            chips.className = 'flex flex-wrap gap-1.5 mt-2';
+            ['Explain more simply', 'Give an example', 'What else should I know?'].forEach(q => {
+              const btn = document.createElement('button');
+              btn.className = 'px-2.5 py-1 rounded-full bg-[#d7f3c8] dark:bg-[#1f3d19] border border-[#b5dc9f] dark:border-[#2f5427] text-[11px] font-semibold hover:bg-blue-600 hover:text-white transition';
+              btn.textContent = q;
+              btn.onclick = () => { document.getElementById('userInput').value = q; sendMessage(); };
+              chips.appendChild(btn);
+            });
+            wrap.appendChild(chips);
+          }
+
+          container.appendChild(wrap);
+        });
+
       container.scrollTop = container.scrollHeight;
     }
 
-    function renderSingleMessage(msg) {
-      const isUser = msg.role === 'user';
-      const isBigEmoji = msg.isBigEmoji;
-      const alignClass = isUser ? 'justify-end' : 'justify-start';
-      const bubbleClass = isBigEmoji
-        ? 'bg-transparent border-0 shadow-none p-1'
-        : isUser
-          ? 'bg-black text-white rounded-2xl rounded-tr-sm px-4 py-3 shadow-md'
-          : 'bg-white dark:bg-[#13260f] text-black dark:text-[#f3fced] border border-[#b3e69b] dark:border-[#2e5b1f] rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm';
-
-      const replyHtml = msg.replyTo ? `
-        <div class="mb-2 px-2.5 py-1.5 rounded-lg text-[11px] border-l-2 ${isUser ? 'bg-white/10 border-apple-300 text-white/85' : 'bg-[#e8f8e0] dark:bg-apple-900 border-black dark:border-apple-400 text-black/75 dark:text-apple-100/80'}">
-          <span class="font-bold">${escapeHtml(msg.replyTo.sender)}:</span> ${escapeHtml(msg.replyTo.text.slice(0, 80))}
-        </div>
-      ` : '';
-
-      const imageHtml = msg.image ? `
-        <img src="${msg.image}" onclick="openLightbox('${msg.image}')" alt="Uploaded" class="mb-2 max-h-60 rounded-xl cursor-zoom-in border border-black/10 object-cover" />
-      ` : '';
-
-      let bodyHtml = '';
-      if (msg.poll) {
-        bodyHtml = renderPollHtml(msg);
-      } else if (isBigEmoji) {
-        bodyHtml = `<div class="text-6xl sm:text-7xl leading-none select-none">${escapeHtml(msg.text)}</div>`;
-      } else if (state.editingMsgId === msg.id) {
-        bodyHtml = `
-          <div class="space-y-2 min-w-[220px]">
-            <textarea id="editInput_${msg.id}" class="w-full rounded-xl p-2 text-sm text-black bg-white border border-gray-300 focus:outline-none" rows="2">${escapeHtml(msg.text)}</textarea>
-            <div class="flex gap-2 justify-end">
-              <button onclick="cancelEdit()" class="px-2.5 py-1 rounded-lg bg-white/20 text-xs font-semibold">Cancel</button>
-              <button onclick="saveEdit('${msg.id}')" class="px-3 py-1 rounded-lg bg-[#2563eb] text-white text-xs font-bold">Save & Resend</button>
-            </div>
-          </div>
-        `;
-      } else if (isUser) {
-        bodyHtml = `<div class="text-sm whitespace-pre-wrap leading-relaxed">${highlightSearch(escapeHtml(msg.text || ''))}</div>`;
-      } else {
-        const formatted = formatMarkdown(msg.text || '');
-        bodyHtml = `<div class="ai-prose text-sm leading-relaxed ${msg.streaming ? 'typing-cursor' : ''}">${highlightSearch(formatted)}</div>`;
+    // BUILT-IN SMART MULTI-TOPIC ENGINE (WORKS 100% ON GITHUB PAGES)
+    function generateLocalReply(prompt, category) {
+      const p = prompt.toLowerCase();
+      if (/^(hi|hello|hey|yoo|yo|salam|assalam)/.test(p)) {
+        return `Hey! 👋 I'm **DeepX AI**, built by **Malik Nafay (Nafaynafay321)**.\nHow can I help you today? Ask me about **${category}** or any topic you like!`;
       }
-
-      const sourcesHtml = (!isUser && msg.sources && msg.sources.length > 0) ? `
-        <div class="mt-2 pt-2 border-t border-black/10 dark:border-white/10 flex flex-wrap gap-1.5 items-center">
-          <span class="text-[10px] font-bold uppercase text-black/50 dark:text-apple-200/60">Sources:</span>
-          ${msg.sources.slice(0, 3).map(s => `
-            <a href="${s.uri}" target="_blank" rel="noopener" class="text-[11px] text-[#0066cc] dark:text-blue-400 hover:underline truncate max-w-[160px]">
-              <i class="fa-solid fa-link text-[9px]"></i> ${escapeHtml(s.title)}
-            </a>
-          `).join('')}
-        </div>
-      ` : '';
-
-      const reactionsHtml = `
-        <div class="flex items-center gap-1 mt-1.5 flex-wrap">
-          ${QUICK_REACTIONS.map(r => {
-            const count = (msg.reactions && msg.reactions[r]) || 0;
-            return count > 0 ? `<button onclick="toggleReaction('${msg.id}', '${r}')" class="px-2 py-0.5 rounded-full text-[11px] bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] font-semibold">${r} ${count}</button>` : '';
-          }).join('')}
-        </div>
-      `;
-
-      const followUpsHtml = (!isUser && !msg.streaming && msg.followUps && msg.followUps.length > 0) ? `
-        <div class="flex flex-wrap gap-1.5 mt-2">
-          ${msg.followUps.map(f => `
-            <button onclick="quickAsk('${f.replace(/'/g, "\\'")}', '${state.activeCategory}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#d4f1c5] dark:bg-apple-800 text-black dark:text-apple-100 border border-[#b3e69b] dark:border-apple-700 hover:bg-black hover:text-white transition">
-              ${escapeHtml(f)}
-            </button>
-          `).join('')}
-        </div>
-      ` : '';
-
-      return `
-        <div class="flex ${alignClass} group">
-          <div class="max-w-[90%] sm:max-w-[78%] flex flex-col ${isUser ? 'items-end' : 'items-start'}">
-            <div class="flex items-center gap-1.5 mb-1 px-1">
-              <span class="text-[11px] font-bold text-black/75 dark:text-apple-100/80">${isUser ? 'You' : 'DeepX AI'}</span>
-              ${msg.pinned ? '<i class="fa-solid fa-thumbtack text-[10px] text-black dark:text-apple-300" title="Pinned"></i>' : ''}
-              ${msg.starred ? '<i class="fa-solid fa-star text-[10px] text-yellow-500" title="Starred"></i>' : ''}
-            </div>
-
-            <div class="${bubbleClass}">
-              ${replyHtml}
-              ${imageHtml}
-              ${bodyHtml}
-              ${sourcesHtml}
-            </div>
-
-            ${reactionsHtml}
-
-            <!-- Message Action Toolbar -->
-            <div class="flex items-center gap-1 mt-1 px-1 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex-wrap">
-              ${!msg.poll ? `<button onclick="copyMessageText('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-black dark:hover:text-white" title="Copy"><i class="fa-regular fa-copy"></i></button>` : ''}
-              <button onclick="setReply('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-black dark:hover:text-white" title="Reply / Quote"><i class="fa-solid fa-reply"></i></button>
-              <button onclick="togglePin('${msg.id}')" class="p-1 text-[11px] ${msg.pinned ? 'text-black dark:text-apple-300' : 'text-black/60 dark:text-apple-200/70'} hover:text-black dark:hover:text-white" title="Pin"><i class="fa-solid fa-thumbtack"></i></button>
-              <button onclick="toggleStar('${msg.id}')" class="p-1 text-[11px] ${msg.starred ? 'text-yellow-500' : 'text-black/60 dark:text-apple-200/70'} hover:text-yellow-500" title="Star / Bookmark"><i class="fa-solid fa-star"></i></button>
-              ${!isUser && !msg.poll ? `<button onclick="readAloud('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-[#2563eb]" title="Read Aloud"><i class="fa-solid fa-volume-high"></i></button>` : ''}
-              ${!isUser && !msg.poll ? `<button onclick="regenerateResponse('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-[#2563eb]" title="Regenerate"><i class="fa-solid fa-rotate-right"></i></button>` : ''}
-              ${isUser && !msg.poll && !isBigEmoji ? `<button onclick="startEdit('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-[#2563eb]" title="Edit & Resend"><i class="fa-solid fa-pen"></i></button>` : ''}
-              <button onclick="deleteMessage('${msg.id}')" class="p-1 text-[11px] text-black/60 dark:text-apple-200/70 hover:text-red-600" title="Delete"><i class="fa-solid fa-trash"></i></button>
-              <span class="mx-1 text-black/20 dark:text-white/20">|</span>
-              ${QUICK_REACTIONS.map(r => `<button onclick="toggleReaction('${msg.id}', '${r}')" class="text-[11px] hover:scale-125 transition">${r}</button>`).join('')}
-            </div>
-
-            ${followUpsHtml}
-          </div>
-        </div>
-      `;
+      if (p.includes('nafay') || p.includes('developer') || p.includes('author') || p.includes('who made you')) {
+        return `I was developed by **Malik Nafay (Nafaynafay321)** — a young ex-developer of **DeepX.com** who built **20+ websites** over Google and worked there for **2 years**! 🚀`;
+      }
+      if (p.includes('food') || p.includes('recipe') || p.includes('biryani') || p.includes('pizza') || category === 'Food & Recipes') {
+        return `**Food Tip (${category}):**\n1. Use fresh ingredients and balance spices, salt, and acid (like lemon).\n2. For a quick meal, try a **Chicken Tikka Wrap**, **Garlic Butter Pasta**, or **Loaded Fries**.\nWant a full step-by-step recipe for a specific dish? Tell me the name! 🍕`;
+      }
+      if (p.includes('clothes') || p.includes('fashion') || p.includes('outfit') || category === 'Clothes & Fashion') {
+        return `**Style Advice (${category}):**\n- Clean minimalist look: **Black oversized tee + light wash jeans + white sneakers**.\n- Smart casual: **Crisp button-down shirt + chinos + watch**.\nKeep colors matched to 2–3 max tones for a sharp look! 👕`;
+      }
+      if (p.includes('code') || p.includes('html') || p.includes('js') || p.includes('css') || p.includes('bug') || category === 'Tech & Coding') {
+        return `**Tech & Coding Help:**\nAlways break your problem into 3 steps:\n1. **Structure** (HTML)\n2. **Style** (CSS/Tailwind)\n3. **Logic** (JavaScript)\nPaste your code or error message here and I'll help you debug it! 💻`;
+      }
+      if (p.includes('joke') || p.includes('funny') || category === 'Fun & Jokes') {
+        return `Why do programmers prefer dark mode? 😎\nBecause **light attracts bugs**! 😂`;
+      }
+      if (p.includes('game') || p.includes('godot') || category === 'Gaming') {
+        return `**Gaming Tip:** For smoother performance, lower shadow quality first, keep resolution native, and close background browser tabs. Building a game? Start with a simple player controller before adding big maps! 🎮`;
+      }
+      if (p.includes('business') || p.includes('brand') || p.includes('marketing') || category === 'Business') {
+        return `**Business & Branding Tip:**\n- Pick a **short, memorable name**\n- Use **2–3 consistent brand colors**\n- Post short, helpful videos showing your product or service in action.\nWant logo or poster ideas for your brand? 🚀`;
+      }
+      if (p.includes('explain more simply')) {
+        return `In short: keep it simple, test one step at a time, and focus on the main goal first! Let me know which specific part you want me to break down. ✨`;
+      }
+      if (p.includes('give an example')) {
+        return `Here's a quick example: If you're building a website on GitHub Pages, upload your **index.html**, enable **Settings → Pages**, and share the live link with anyone! 🌐`;
+      }
+      return `Got your message about **"${prompt}"** under **${category}**!\n\nHere's a quick breakdown:\n• **Key Idea:** Focus on the core result you want first.\n• **Next Step:** Tell me whether you want a step-by-step guide, creative ideas, or a quick summary.\n\n*(Tip: You can also tap the 🔑 button at the top anytime to plug in a live Gemini API key!)*`;
     }
 
-    function renderPollHtml(msg) {
-      const p = msg.poll;
-      const totalVotes = p.options.reduce((sum, o) => sum + o.votes, 0);
-      return `
-        <div class="min-w-[240px] sm:min-w-[290px] space-y-2">
-          <div class="font-bold text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-square-poll-vertical text-[#2563eb]"></i>
-            ${escapeHtml(p.question)}
-          </div>
-          <div class="space-y-1.5">
-            ${p.options.map((opt, idx) => {
-              const pct = totalVotes > 0 ? Math.round((opt.votes / totalVotes) * 100) : 0;
-              const voted = p.userVote === idx;
-              return `
-                <button onclick="votePoll('${msg.id}', ${idx})" class="w-full relative overflow-hidden rounded-xl border ${voted ? 'border-[#2563eb]' : 'border-black/15 dark:border-white/20'} bg-black/5 dark:bg-white/10 p-2 text-left text-xs font-semibold transition">
-                  <div class="absolute inset-y-0 left-0 bg-[#2563eb]/25 transition-all duration-300" style="width: ${pct}%"></div>
-                  <div class="relative flex justify-between items-center gap-2">
-                    <span>${voted ? '✓ ' : ''}${escapeHtml(opt.text)}</span>
-                    <span>${pct}% (${opt.votes})</span>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-          <p class="text-[10px] opacity-70">${totalVotes} total vote${totalVotes === 1 ? '' : 's'}</p>
-        </div>
-      `;
-    }
-
-    // =========================================================================
-    // GEMINI API INTEGRATION (With Google Search Grounding + Typing Stream)
-    // =========================================================================
-    async function callGeminiAPI(prompt, imageObj = null) {
-      const apiKey = ""; // Canvas provides runtime key automatically
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const catObj = CATEGORIES.find(c => c.id === state.activeCategory);
-      const catLabel = catObj ? catObj.label : 'All Topics';
-
-      const systemPrompt = `You are DeepX AI, a super helpful, clear, and friendly assistant created by Malik Nafay (Nafaynafay321), an ex-developer of DeepX.com who built 20+ websites.
-Current category focus: ${catLabel}.
-Give clear, structured, accurate answers using bold headings or bullet points when helpful. Use Google Search when up-to-date facts are needed.`;
-
-      const parts = [{ text: prompt }];
-      if (imageObj && imageObj.base64) {
-        parts.push({
-          inlineData: {
-            mimeType: imageObj.mimeType || 'image/png',
-            data: imageObj.base64
-          }
-        });
-      }
-
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        tools: [{ google_search: {} }],
-        systemInstruction: { parts: [{ text: systemPrompt }] }
-      };
-
-      const delays = [1000, 2000, 4000];
-      for (let attempt = 0; attempt <= delays.length; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (!response.ok) throw new Error('API request failed');
-          const result = await response.json();
-          const candidate = result.candidates?.[0];
-          const text = candidate?.content?.parts?.[0]?.text || "I couldn't generate a response. Please try again!";
-
-          let sources = [];
-          const grounding = candidate?.groundingMetadata;
-          if (grounding && grounding.groundingAttributions) {
-            sources = grounding.groundingAttributions
-              .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
-              .filter(s => s.uri && s.title);
-          }
-          return { text, sources };
-        } catch (err) {
-          if (attempt < delays.length) {
-            await new Promise(r => setTimeout(r, delays[attempt]));
-          } else {
-            return {
-              text: "I'm having trouble connecting right now, please check your internet or try again in a moment!",
-              sources: []
-            };
-          }
-        }
-      }
-    }
-
-    // =========================================================================
-    // SEND, STREAM & STOP GENERATION
-    // =========================================================================
-    async function sendMessage(overrideText = null) {
-      if (state.isGenerating) return;
+    async function sendMessage() {
       const input = document.getElementById('userInput');
-      const text = overrideText !== null ? overrideText.trim() : input.value.trim();
-      const imageObj = state.attachedImage;
+      const text = input.value.trim();
+      if (!text && !pendingImage) return;
+      if (isGenerating) return;
 
-      if (!text && !imageObj) return;
+      const t = getActiveThread();
+      if (t.title === 'New Chat' && text) {
+        t.title = text.slice(0, 26);
+      }
 
-      const thread = getActiveThread();
-      if (!thread) return;
-
-      const userMsg = {
-        id: 'm_' + Date.now() + '_u',
+      t.messages.push({
+        id: 'm_' + Date.now(),
         role: 'user',
-        text: text || 'Analyze this image',
-        image: imageObj ? imageObj.dataUrl : null,
-        replyTo: state.replyTo ? { ...state.replyTo } : null,
-        pinned: false,
-        starred: false,
-        reactions: {},
-        ts: Date.now()
-      };
+        text,
+        image: pendingImage,
+        replyTo: replyToMsg,
+        reactions: {}
+      });
 
-      thread.messages.push(userMsg);
-
-      // Auto-generate thread title from first user message
-      if (thread.title === 'New DeepX Chat' && text) {
-        thread.title = text.length > 30 ? text.slice(0, 30) + '...' : text;
-      }
-
-      if (overrideText === null) {
-        input.value = '';
-        autoResizeTextarea(input);
-      }
-      clearReply();
-      clearAttachedImage();
-      toggleEmojiPopup(false);
+      input.value = '';
+      updateCounter();
+      clearPendingImage();
+      cancelReply();
       saveThreads();
-      renderAll();
-
-      await triggerAiReply(userMsg.text, imageObj);
-    }
-
-    async function triggerAiReply(promptText, imageObj = null) {
-      const thread = getActiveThread();
-      const botMsg = {
-        id: 'm_' + Date.now() + '_b',
-        role: 'bot',
-        text: 'Thinking...',
-        sources: [],
-        followUps: [],
-        pinned: false,
-        starred: false,
-        reactions: {},
-        streaming: true,
-        ts: Date.now()
-      };
-      thread.messages.push(botMsg);
-      state.isGenerating = true;
-      state.stopRequested = false;
-      document.getElementById('stopBar').classList.remove('hidden');
+      renderThreads();
       renderMessages();
 
-      const { text: fullText, sources } = await callGeminiAPI(promptText, imageObj);
+      await produceBotReply(text || 'Nice image!');
+    }
 
-      // Live typing animation
-      botMsg.text = '';
-      botMsg.sources = sources;
-      const chunkSize = Math.max(2, Math.floor(fullText.length / 80));
-      for (let i = 0; i < fullText.length; i += chunkSize) {
-        if (state.stopRequested) break;
-        botMsg.text += fullText.slice(i, i + chunkSize);
-        renderMessages();
-        await new Promise(r => setTimeout(r, 20));
+    async function produceBotReply(promptText) {
+      isGenerating = true;
+      document.getElementById('sendBtn').classList.add('hidden');
+      document.getElementById('stopBtn').classList.remove('hidden');
+
+      const t = getActiveThread();
+      const botId = 'b_' + Date.now();
+      t.messages.push({ id: botId, role: 'bot', text: '', reactions: {} });
+      renderMessages();
+
+      let finalReply = '';
+      const apiKey = localStorage.getItem('deepx_gemini_api_key');
+
+      if (apiKey) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `You are DeepX AI, developed by Malik Nafay (Nafaynafay321). Category: ${activeCategory}. User says: ${promptText}` }] }]
+            })
+          });
+          const data = await res.json();
+          finalReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || generateLocalReply(promptText, activeCategory);
+        } catch (err) {
+          finalReply = generateLocalReply(promptText, activeCategory);
+        }
+      } else {
+        finalReply = generateLocalReply(promptText, activeCategory);
       }
 
-      botMsg.streaming = false;
-      botMsg.followUps = [
-        'Explain more simply',
-        'Give an example',
-        'What else should I know?'
-      ];
-      state.isGenerating = false;
-      state.stopRequested = false;
-      document.getElementById('stopBar').classList.add('hidden');
-      saveThreads();
-      renderAll();
+      // Typing animation
+      let idx = 0;
+      const msgObj = t.messages.find(m => m.id === botId);
+      const el = document.getElementById('msg-text-' + botId);
+      if (el) el.classList.add('blink-cursor');
+
+      typingTimer = setInterval(() => {
+        idx += 4;
+        if (idx >= finalReply.length) {
+          msgObj.text = finalReply;
+          stopGeneration();
+        } else {
+          msgObj.text = finalReply.slice(0, idx);
+          const target = document.getElementById('msg-text-' + botId);
+          if (target) target.innerHTML = formatText(msgObj.text);
+          const c = document.getElementById('chatContainer');
+          c.scrollTop = c.scrollHeight;
+        }
+      }, 18);
     }
 
     function stopGeneration() {
-      state.stopRequested = true;
-      state.isGenerating = false;
-      document.getElementById('stopBar').classList.add('hidden');
-      showToast('Generation stopped');
+      if (typingTimer) clearInterval(typingTimer);
+      typingTimer = null;
+      isGenerating = false;
+      document.getElementById('stopBtn').classList.add('hidden');
+      document.getElementById('sendBtn').classList.remove('hidden');
+      saveThreads();
+      renderMessages();
     }
 
-    function quickAsk(text, catId) {
-      if (catId) {
-        state.activeCategory = catId;
-        renderCategories();
-      }
-      sendMessage(text);
+    function regenerateReply() {
+      const t = getActiveThread();
+      const lastUser = [...t.messages].reverse().find(m => m.role === 'user');
+      if (lastUser) produceBotReply(lastUser.text || 'Hello');
     }
 
-    async function regenerateResponse(msgId) {
-      if (state.isGenerating) return;
-      const thread = getActiveThread();
-      const idx = thread.messages.findIndex(m => m.id === msgId);
-      if (idx === -1) return;
-      // Find preceding user message
-      let prompt = 'Give a helpful response';
-      for (let i = idx - 1; i >= 0; i--) {
-        if (thread.messages[i].role === 'user') {
-          prompt = thread.messages[i].text;
-          break;
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-black text-white shrink-0';
+        } else {
+          btn.className = 'cat-btn px-3 py-1 rounded-full text-xs font-semibold bg-white dark:bg-[#1b3316] border border-[#b5dc9f] dark:border-[#2f5427] shrink-0';
         }
-      }
-      thread.messages.splice(idx, 1);
-      saveThreads();
-      renderMessages();
-      await triggerAiReply(prompt);
-    }
-
-    // =========================================================================
-    // MESSAGE ACTIONS (Copy, Edit, Delete, Reply, Pin, Star, React, TTS)
-    // =========================================================================
-    function copyMessageText(msgId) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg) return;
-      const ta = document.createElement('textarea');
-      ta.value = msg.text || '';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Copied!');
-    }
-
-    function startEdit(msgId) {
-      state.editingMsgId = msgId;
-      renderMessages();
-    }
-
-    function cancelEdit() {
-      state.editingMsgId = null;
-      renderMessages();
-    }
-
-    async function saveEdit(msgId) {
-      const el = document.getElementById('editInput_' + msgId);
-      if (!el) return;
-      const newText = el.value.trim();
-      if (!newText) return;
-      const thread = getActiveThread();
-      const idx = thread.messages.findIndex(m => m.id === msgId);
-      if (idx === -1) return;
-      thread.messages[idx].text = newText;
-      state.editingMsgId = null;
-      // Remove subsequent messages and regenerate
-      thread.messages = thread.messages.slice(0, idx + 1);
-      saveThreads();
-      renderMessages();
-      await triggerAiReply(newText);
-    }
-
-    function deleteMessage(msgId) {
-      const thread = getActiveThread();
-      thread.messages = thread.messages.filter(m => m.id !== msgId);
-      saveThreads();
-      renderAll();
-      showToast('Message deleted');
-    }
-
-    function setReply(msgId) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg) return;
-      state.replyTo = {
-        id: msg.id,
-        sender: msg.role === 'user' ? 'You' : 'DeepX AI',
-        text: msg.poll ? msg.poll.question : (msg.text || '')
-      };
-      document.getElementById('replySender').textContent = state.replyTo.sender;
-      document.getElementById('replySnippet').textContent = state.replyTo.text;
-      document.getElementById('replyPreviewBar').classList.remove('hidden');
-      document.getElementById('userInput').focus();
-    }
-
-    function clearReply() {
-      state.replyTo = null;
-      document.getElementById('replyPreviewBar').classList.add('hidden');
-    }
-
-    function togglePin(msgId) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg) return;
-      msg.pinned = !msg.pinned;
-      saveThreads();
-      renderAll();
-      showToast(msg.pinned ? 'Message pinned' : 'Message unpinned');
-    }
-
-    function openPinnedModal() {
-      const pinned = getActiveThread().messages.filter(m => m.pinned);
-      const list = document.getElementById('pinnedModalList');
-      list.innerHTML = pinned.length ? pinned.map(m => `
-        <div class="p-3 rounded-xl bg-white dark:bg-apple-900 border border-[#b3e69b] dark:border-[#2e5b1f] text-xs space-y-1">
-          <div class="flex justify-between font-bold">
-            <span>${m.role === 'user' ? 'You' : 'DeepX AI'}</span>
-            <button onclick="togglePin('${m.id}'); openPinnedModal();" class="text-red-500 hover:underline">Unpin</button>
-          </div>
-          <p class="text-black/80 dark:text-apple-100/90">${escapeHtml(m.poll ? m.poll.question : (m.text || ''))}</p>
-        </div>
-      `).join('') : '<p class="text-xs text-center py-4 opacity-70">No pinned messages yet.</p>';
-      openModal('pinnedModal');
-    }
-
-    function toggleStar(msgId) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg) return;
-      msg.starred = !msg.starred;
-      saveThreads();
-      renderAll();
-      showToast(msg.starred ? 'Saved to Starred' : 'Removed from Starred');
-    }
-
-    function toggleStarredFilter() {
-      state.starredOnly = !state.starredOnly;
-      renderAll();
-    }
-
-    function toggleReaction(msgId, emoji) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg) return;
-      if (!msg.reactions) msg.reactions = {};
-      msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
-      saveThreads();
-      renderMessages();
-    }
-
-    function readAloud(msgId) {
-      if (!('speechSynthesis' in window)) {
-        showToast('Speech not supported on this browser');
-        return;
-      }
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg || !msg.text) return;
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(msg.text.replace(/[*_`#]/g, ''));
-      window.speechSynthesis.speak(utter);
-      showToast('Reading aloud...');
-    }
-
-    // =========================================================================
-    // EMOJIS, POLLS, IMAGE UPLOAD & VOICE INPUT
-    // =========================================================================
-    function toggleEmojiPopup(force) {
-      const pop = document.getElementById('emojiPopup');
-      if (typeof force === 'boolean') {
-        pop.classList.toggle('hidden', !force);
-      } else {
-        pop.classList.toggle('hidden');
-      }
-    }
-
-    function sendBigEmoji(emoji) {
-      const thread = getActiveThread();
-      thread.messages.push({
-        id: 'm_' + Date.now() + '_e',
-        role: 'user',
-        text: emoji,
-        isBigEmoji: true,
-        pinned: false,
-        starred: false,
-        reactions: {},
-        ts: Date.now()
       });
-      toggleEmojiPopup(false);
-      saveThreads();
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function toggleBoldMode() {
+      boldMode = !boldMode;
+      document.getElementById('boldModeBtn').textContent = `Text Style: ${boldMode ? 'Bold' : 'Simple'}`;
       renderMessages();
     }
 
-    function insertEmoji(emoji) {
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+    }
+
+    function toggleEmojiPopup() {
+      document.getElementById('emojiPopup').classList.toggle('hidden');
+    }
+
+    function insertEmoji(em) {
       const input = document.getElementById('userInput');
-      input.value += emoji;
+      input.value += em;
       input.focus();
-      autoResizeTextarea(input);
+      updateCounter();
     }
 
-    function openPollModal() {
-      document.getElementById('pollQuestion').value = '';
-      document.getElementById('pollOpt1').value = '';
-      document.getElementById('pollOpt2').value = '';
-      document.getElementById('pollOpt3').value = '';
-      openModal('pollModal');
+    function updateCounter() {
+      const len = document.getElementById('userInput').value.length;
+      document.getElementById('charCounter').textContent = `${len} chars`;
     }
 
-    function createPollMessage() {
-      const q = document.getElementById('pollQuestion').value.trim();
-      const opts = [
-        document.getElementById('pollOpt1').value.trim(),
-        document.getElementById('pollOpt2').value.trim(),
-        document.getElementById('pollOpt3').value.trim()
-      ].filter(Boolean);
-
-      if (!q || opts.length < 2) {
-        showToast('Add a question and at least 2 options');
-        return;
-      }
-
-      const thread = getActiveThread();
-      thread.messages.push({
-        id: 'm_' + Date.now() + '_p',
-        role: 'user',
-        text: q,
-        poll: {
-          question: q,
-          options: opts.map(t => ({ text: t, votes: 0 })),
-          userVote: null
-        },
-        pinned: false,
-        starred: false,
-        reactions: {},
-        ts: Date.now()
-      });
-      closeModal('pollModal');
-      saveThreads();
-      renderMessages();
-      showToast('Poll posted!');
-    }
-
-    function votePoll(msgId, optIdx) {
-      const msg = getActiveThread().messages.find(m => m.id === msgId);
-      if (!msg || !msg.poll) return;
-      if (msg.poll.userVote !== null) {
-        msg.poll.options[msg.poll.userVote].votes = Math.max(0, msg.poll.options[msg.poll.userVote].votes - 1);
-      }
-      msg.poll.userVote = optIdx;
-      msg.poll.options[optIdx].votes += 1;
-      saveThreads();
-      renderMessages();
-    }
-
-    function handleImageUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const dataUrl = reader.result;
-        const base64 = dataUrl.split(',')[1];
-        state.attachedImage = { dataUrl, mimeType: file.type, base64 };
-        document.getElementById('attachedImageThumb').src = dataUrl;
-        document.getElementById('imagePreviewBar').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function clearAttachedImage() {
-      state.attachedImage = null;
-      document.getElementById('imageFileInput').value = '';
-      document.getElementById('imagePreviewBar').classList.add('hidden');
-    }
-
-    function toggleVoiceInput() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast('Voice input not supported in this browser');
-        return;
-      }
-      const btn = document.getElementById('micBtn');
-      if (isListening && recognition) {
-        recognition.stop();
-        isListening = false;
-        btn.classList.remove('text-red-500', 'animate-pulse');
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-      recognition.onstart = () => {
-        isListening = true;
-        btn.classList.add('text-red-500', 'animate-pulse');
-        showToast('Listening...');
-      };
-      recognition.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        const input = document.getElementById('userInput');
-        input.value = (input.value ? input.value + ' ' : '') + transcript;
-        autoResizeTextarea(input);
-      };
-      recognition.onend = () => {
-        isListening = false;
-        btn.classList.remove('text-red-500', 'animate-pulse');
-      };
-      recognition.start();
-    }
-
-    // =========================================================================
-    // SEARCH, EXPORT, SHARE & CLEAR
-    // =========================================================================
-    function handleSearch(val) {
-      state.searchQuery = val;
-      renderMessages();
-    }
-
-    function toggleMobileSearch() {
-      document.getElementById('mobileSearchBar').classList.toggle('hidden');
-    }
-
-    function shareChatLink() {
-      const thread = getActiveThread();
-      const summary = `${window.location.href}\nDeepX AI Chat: "${thread.title}" (Developed by Malik Nafay - Nafaynafay321)`;
-      const ta = document.createElement('textarea');
-      ta.value = summary;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('Share link copied!');
-    }
-
-    function exportChatTxt() {
-      const thread = getActiveThread();
-      if (!thread || thread.messages.length === 0) {
-        showToast('No messages to export');
-        return;
-      }
-      let txt = `DeepX AI Chat Export\nTitle: ${thread.title}\nDeveloper: Malik Nafay (Nafaynafay321)\n----------------------------------------\n\n`;
-      thread.messages.forEach(m => {
-        const who = m.role === 'user' ? 'You' : 'DeepX AI';
-        txt += `[${who}]: ${m.poll ? 'POLL: ' + m.poll.question : (m.text || '')}\n\n`;
-      });
-      const blob = new Blob([txt], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `DeepX-AI-${thread.title.replace(/[^a-z0-9]/gi, '_')}.txt`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Exported as .txt');
-    }
-
-    function openConfirmClear() {
-      openModal('confirmClearModal');
-    }
-
-    function clearCurrentChat() {
-      const thread = getActiveThread();
-      thread.messages = [];
-      thread.title = 'New DeepX Chat';
-      saveThreads();
-      closeModal('confirmClearModal');
-      renderAll();
-      showToast('Chat cleared');
-    }
-
-    // =========================================================================
-    // UI HELPERS
-    // =========================================================================
-    function toggleSidebar(open) {
-      const sb = document.getElementById('sidebar');
-      const bd = document.getElementById('sidebarBackdrop');
-      if (open) {
-        sb.classList.remove('-translate-x-full');
-        bd.classList.remove('hidden');
-      } else {
-        sb.classList.add('-translate-x-full');
-        bd.classList.add('hidden');
-      }
-    }
-
-    function openAuthorModal() { openModal('authorModal'); }
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-    function closeModalOnBackdrop(e, id) {
-      if (e.target.id === id) closeModal(id);
-    }
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
-      openModal('lightboxModal');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastText').textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-    }
-
-    function handleInputKeydown(e) {
+    function handleKey(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         sendMessage();
       }
     }
 
-    function autoResizeTextarea(el) {
-      el.style.height = 'auto';
-      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
-      document.getElementById('charCount').textContent = el.value.length + ' chars';
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pendingImage = ev.target.result;
+        document.getElementById('imagePreviewThumb').src = pendingImage;
+        document.getElementById('imagePreviewBar').classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function clearPendingImage() {
+      pendingImage = null;
+      document.getElementById('imagePreviewBar').classList.add('hidden');
     }
 
-    function formatMarkdown(text) {
-      let s = escapeHtml(text);
-      s = s.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
-      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
-      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-      s = s.replace(/\n/g, '<br>');
-      return s;
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      openModal('lightboxModal');
     }
 
-    function highlightSearch(html) {
-      const q = state.searchQuery.trim();
-      if (!q) return html;
-      const safeQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return html.replace(new RegExp(`(${safeQ})(?![^<]*>)`, 'gi'), '<mark class="search-hl">$1</mark>');
+    function createPoll() {
+      const q = document.getElementById('pollQuestion').value.trim();
+      const o1 = document.getElementById('pollOpt1').value.trim();
+      const o2 = document.getElementById('pollOpt2').value.trim();
+      const o3 = document.getElementById('pollOpt3').value.trim();
+      if (!q || !o1 || !o2) return alert('Enter a question and at least 2 options.');
+      const options = [{ text: o1, votes: 0 }, { text: o2, votes: 0 }];
+      if (o3) options.push({ text: o3, votes: 0 });
+      getActiveThread().messages.push({ id: 'p_' + Date.now(), role: 'user', poll: { question: q, options }, reactions: {} });
+      saveThreads();
+      closeModal('pollModal');
+      renderMessages();
     }
 
-    window.onload = init;
+    function votePoll(msgId, idx) {
+      const m = getActiveThread().messages.find(x => x.id === msgId);
+      if (m && m.poll) {
+        m.poll.options[idx].votes += 1;
+        saveThreads();
+        renderMessages();
+      }
+    }
+
+    function addReaction(id, em) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (!m) return;
+      m.reactions = m.reactions || {};
+      m.reactions[em] = (m.reactions[em] || 0) + 1;
+      saveThreads();
+      renderMessages();
+    }
+
+    function copyText(id) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (m) navigator.clipboard.writeText(m.text || '');
+    }
+
+    function replyMessage(id) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (!m) return;
+      replyToMsg = m.text || 'Attachment';
+      document.getElementById('replyText').textContent = 'Replying to: ' + replyToMsg.slice(0, 60);
+      document.getElementById('replyBar').classList.remove('hidden');
+    }
+
+    function cancelReply() {
+      replyToMsg = null;
+      document.getElementById('replyBar').classList.add('hidden');
+    }
+
+    function togglePin(id) {
+      const t = getActiveThread();
+      const m = t.messages.find(x => x.id === id);
+      if (!m) return;
+      const was = m.pinned;
+      t.messages.forEach(x => x.pinned = false);
+      m.pinned = !was;
+      saveThreads();
+      renderMessages();
+    }
+
+    function unpinAll() {
+      getActiveThread().messages.forEach(x => x.pinned = false);
+      saveThreads();
+      renderMessages();
+    }
+
+    function toggleStar(id) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (m) { m.starred = !m.starred; saveThreads(); renderMessages(); }
+    }
+
+    function editMessage(id) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('userInput').value = m.text || '';
+      deleteMessage(id);
+    }
+
+    function deleteMessage(id) {
+      const t = getActiveThread();
+      t.messages = t.messages.filter(x => x.id !== id);
+      saveThreads();
+      renderMessages();
+    }
+
+    function speakText(id) {
+      const m = getActiveThread().messages.find(x => x.id === id);
+      if (!m || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(m.text));
+    }
+
+    function startVoiceInput() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) return alert('Voice input not supported in this browser.');
+      const rec = new SpeechRec();
+      rec.onresult = e => {
+        document.getElementById('userInput').value += e.results[0][0].transcript;
+        updateCounter();
+      };
+      rec.start();
+    }
+
+    function shareChat() {
+      const url = window.location.href;
+      navigator.clipboard.writeText(url);
+      alert('Share link copied! ' + url);
+    }
+
+    function exportChat() {
+      const t = getActiveThread();
+      const lines = t.messages.map(m => `${m.role === 'user' ? 'You' : 'DeepX AI'}: ${m.text || '[Poll/Image]'}`);
+      const blob = new Blob([lines.join('\n\n')], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'DeepX-AI-Chat.txt';
+      a.click();
+    }
+
+    function saveApiKey() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      if (key) localStorage.setItem('deepx_gemini_api_key', key);
+      closeModal('apiModal');
+      alert('Gemini API key saved privately in your browser!');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem('deepx_gemini_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      closeModal('apiModal');
+      alert('Switched back to built-in DeepX AI bot.');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    renderThreads();
+    renderMessages();
   </script>
 </body>
 </html>
